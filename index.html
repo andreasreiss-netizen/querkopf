@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Querkopf – Kreuzworträtsel</title>
+<meta name="description" content="Querkopf ist ein klassisches deutsches Kreuzworträtsel für Handy und Computer: voll gefüllte, dicht verkreuzte Gitter mit schwarzen Feldern, waagerechten und senkrechten Fragen. 12 große Rätsel in drei Etappen, dazu ein Rätsel des Tages und weitere freie Rätsel. Gelbe Bleistift-Optik. Crossword, Zeitungsrätsel, Wortspiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Querkopf"><meta name="theme-color" content="#ffcb1f">
+<style>
+/* Bleistiftgelb als Grund, Graphit als Tinte, Radiergummi-Rosa als Akzent */
+:root{color-scheme:light dark;--bg:light-dark(#ffcb1f,#12404a);--ink:light-dark(#22222b,#f3f6f4);--cell:light-dark(#fff,#e4ecec);--on:#22222b;--pink:#ff7d9c;--soft:light-dark(#ffe28a,#1e5762);--word:light-dark(#ffd9e2,#ffc9d6);--dim:light-dark(#54430a,#b5d0d2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,"Trebuchet MS",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.1;font-weight:800}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="home">
+<style>
+#home{max-width:1000px;margin:auto;padding:24px 16px 48px}
+.hero{position:relative;width:min(100%,520px);margin:0 auto 24px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.hero i{aspect-ratio:1;background:var(--cell);color:var(--on);display:grid;place-items:center;font:800 clamp(24px,7.4vw,42px)/1 Rubik,sans-serif;border-radius:4px}
+.hero svg{position:absolute;left:24%;top:46%;width:44%;overflow:visible}
+.hero i.g{background:var(--pink)}
+.lead{text-align:center;max-width:34em;margin:0 auto 24px;font-weight:500}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:36px}
+.big button{background:var(--soft);border-radius:10px;padding:14px;text-align:left;line-height:1.25;min-height:72px}
+.big b{display:block;font-size:18px}
+.big .go{grid-column:1/-1;background:#22222b;color:#fff}.big .go b{font-size:22px}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px 28px}
+.stage p{margin:4px 0 10px;color:var(--dim);font-size:15px}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.lv button{aspect-ratio:1/.95;background:var(--cell);color:var(--on);border-radius:5px;font-weight:800;font-size:26px;line-height:1.1}
+.lv small{display:block;font-size:13px;letter-spacing:-1px;height:15px;font-weight:400}
+.lv .now{background:var(--pink)}
+.lv button:disabled{background:var(--soft);color:var(--dim);cursor:default}
+.free{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.free button{background:var(--soft);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:500}
+</style>
+<h1 class="hero" id="hero" aria-label="Querkopf"></h1>
+<p class="lead">Klassische Kreuzworträtsel mit vollem Gitter und 100 bis 160 Fragen. Ä, Ö und Ü schreibst du als AE, OE und UE, ß als SS.</p>
+<div class="big">
+<button class="go" id="go"><b id="goT"></b><span id="goS"></span></button>
+<button id="day"><b>Rätsel des Tages</b><span id="dayS"></span></button>
+<button id="freeB"><b>Freies Rätsel</b><span>60 weitere auf Vorrat</span></button>
+</div>
+<div class="stages" id="stages"></div>
+</main>
+
+<main id="play" hidden>
+<style>
+#play{height:100vh;height:100dvh;max-width:1100px;margin:auto;display:grid;grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);padding:6px 6px 8px;gap:6px}
+.top{display:flex;align-items:center;gap:4px}
+.top button{min-width:44px;height:44px;border-radius:8px;display:grid;place-items:center}
+.top button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.top div{flex:1;line-height:1.15;font-weight:700}.top small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+#box{display:flex;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:6px}
+#grid{display:grid;gap:1px;padding:2px;background:#22222b;margin:auto;flex:none}
+#grid button{position:relative;width:var(--c);height:var(--c);background:var(--cell);color:var(--on);border-radius:1px;font-weight:700;font-size:calc(var(--c)*.6);line-height:1;display:grid;place-items:center}
+#grid sup{position:absolute;left:2px;top:1px;font-size:max(8px,calc(var(--c)*.25));font-weight:500;line-height:1}
+#grid sub{position:absolute;right:1px;bottom:1px;font-size:max(8px,calc(var(--c)*.25));font-weight:700;line-height:1.1;background:#22222b;color:#fff;border-radius:50%;width:1.35em;height:1.35em;display:grid;place-items:center}
+#grid.wide sup,#grid.wide sub{display:none}
+#grid .w{background:var(--word)}#grid .a{background:var(--pink)}
+#grid .bad{color:#c4002f;text-decoration:line-through}#grid .fix{color:#0a5f8a}
+#grid.win button{animation:pop .5s calc(var(--n)*4ms) both}@keyframes pop{40%{transform:scale(1.15) rotate(4deg);background:var(--pink)}}
+#sol{display:flex;justify-content:center;gap:3px;align-items:center;font-size:13px;flex-wrap:wrap}
+#sol span{margin-right:6px;color:var(--dim)}
+#sol i{font:700 15px/24px Rubik,sans-serif;width:24px;height:24px;background:var(--soft);border-radius:4px;text-align:center}
+#clue{display:grid;grid-template-columns:44px 1fr 44px;background:#22222b;color:#fff;border-radius:10px;align-items:center;min-height:64px}
+#clue>button:not(#cq){height:64px;font-size:26px}#cq{text-align:center;line-height:1.2;font-weight:500;padding:6px 0}#cq small{display:block;color:#ffcb1f;font-size:13px;font-weight:400}
+#keys{display:grid;gap:5px;width:100%;max-width:620px;margin:auto}
+#keys div{display:flex;gap:4px;justify-content:center}
+#keys button{flex:1;max-width:58px;height:clamp(40px,6.4vh,50px);background:var(--cell);color:var(--on);border-radius:6px;font-weight:500;font-size:19px}
+#keys button:active{background:var(--pink)}#keys .x{flex:1.7;max-width:90px;background:var(--soft);color:var(--ink)}
+#side{display:none}
+.li h3{margin:12px 0 4px;font-size:17px}.li button{display:block;width:100%;text-align:left;padding:7px 8px;border-radius:6px;line-height:1.3;min-height:40px;font-size:15px}
+.li button.ok{opacity:.6;text-decoration:line-through}.li button.cur{background:var(--word);color:var(--on)}
+@media(min-width:900px){#play{grid-template-columns:minmax(0,1fr) 320px;column-gap:24px;padding:12px 20px}#side{display:block;grid-column:2;grid-row:2/6;overflow:auto}.top{grid-column:1/-1}#lst{display:none!important}}
+</style>
+<div class="top">
+<button id="back" aria-label="Zur Übersicht"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div><span id="ti"></span><small id="st"></small></div>
+<button id="zm" aria-label="Ganzes Gitter oder vergrößert zeigen"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg></button>
+<button id="lst" aria-label="Alle Fragen"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+<button id="hlp" aria-label="Hilfe"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.8 1.2.8 2.1h5.4c0-.9.2-1.6.8-2.1A6 6 0 0 0 12 3z"/></svg></button>
+</div>
+<div id="box"><div id="grid"></div></div>
+<div id="sol"></div>
+<div id="clue"><button id="pv" aria-label="Vorige Frage">‹</button><button id="cq"></button><button id="nx" aria-label="Nächste Frage">›</button></div>
+<div id="keys"></div>
+<aside id="side" class="li"></aside>
+</main>
+
+<style>
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:20px;width:min(94vw,440px);max-height:86vh;overflow:auto}
+dialog::backdrop{background:#0b1c20b0}
+dialog h2{margin-bottom:10px}dialog p{margin-bottom:12px}
+.act{display:block;width:100%;background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:8px;text-align:left;min-height:48px;line-height:1.25}
+.act b{display:block}.act.p{background:#22222b;color:#fff;text-align:center;font-weight:700}
+.stars{font-size:52px;line-height:1;text-align:center;letter-spacing:4px;margin-bottom:12px}
+#toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#22222b;color:#fff;padding:10px 16px;border-radius:10px;width:max-content;max-width:90vw;z-index:5;text-align:center}
+</style>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+/* ---------- Wörter: LÖSUNG|Frage, eine Zeile je Wort. Fragen lassen sich hier frei ändern. ---------- */
+const WORDS = `
+ANKER|Hält das Schiff am Meeresgrund fest
+ALPEN|Größtes Gebirge Mitteleuropas
+AMEISE|Formica
+ANANAS|Bromeliengewächs mit Schopf
+APRIL|Wechselhafter Monat
+ARENA|Kampfplatz im alten Rom
+ATLAS|Buch voller Landkarten
+AROMA|Duft und Geschmack
+ASCHE|Bleibt nach dem Feuer zurück
+AUTOR|Verfasser
+BALKON|Freisitz am Haus
+BAMBUS|Leibspeise des Pandas
+BASEL|Ältester Universitätsort der Schweiz
+BERLIN|Döblin schrieb über seinen Alexanderplatz
+BIBER|Größtes Nagetier Europas
+BONBON|Süßigkeit zum Lutschen
+BREMEN|Kleinstes Bundesland
+BUMERANG|Aboriginal-Waffe
+DAMPF|Watts Antriebskraft
+DELFIN|Zahnwal
+DIPLOM|Früherer Hochschulabschluss
+DOMINO|Maskenmantel oder Legespiel
+DONAU|Zweitlängster Strom Europas
+ECHO|Nymphe, die nur noch Stimme war
+EICHE|Donars Baum
+ERBSE|Mendels Versuchspflanze
+ESSIG|Verdünnte Säure für den Salat
+FABEL|Erzählung mit sprechenden Tieren
+FAGOTT|Tiefes Holzblasinstrument
+FARN|Sporenpflanze
+FEDER|Schreibgerät oder Matratzenteil
+FILTER|Hält den Kaffeesatz zurück
+FLAGGE|Trikolore
+FORELLE|Speisefisch, gern nach Müllerin Art
+GALOPP|Schnellste Gangart des Pferdes
+GEIGE|Stradivari baute sie
+GEYSIR|Heiße Springquelle auf Island
+GIPS|Kalziumsulfat
+GRANIT|Hartes Gestein, auf das man sprichwörtlich beißt
+HAFEN|Mole, Kai und Kran gehören dazu
+HAMSTER|Vorratssammler
+HARFE|König Davids Instrument
+HERING|Zeltpflock
+HUMMEL|Dicke, pelzige Verwandte der Biene
+IGLU|Rundbau der Inuit
+INDIEN|Subkontinent
+INGWER|Scharfe Knolle für Tee und Curry
+IRLAND|Joyces Heimat
+ITALIEN|Ziel von Goethes Reise ab 1786
+JUWEL|Kostbarer Edelstein
+KABINE|Umkleide im Schwimmbad
+KAKTUS|Sukkulente aus Amerika
+KANAL|Künstliche Wasserstraße
+KANU|Boot, das mit Paddeln bewegt wird
+KAPITEL|Buchabschnitt oder Domherrenkollegium
+KARNEVAL|Abschied vom Fleisch
+KASTANIE|Herbstfrucht für Bastelfiguren
+KNOBLAUCH|Hält angeblich Vampire fern
+KOMPASS|Orientierung mit Magnetnadel
+KORALLE|Riffbildendes Meerestier
+KREIDE|Erdzeitalter vor dem Tertiär
+KROKODIL|Heiliges Tier des Gottes Sobek
+LAGUNE|Venedig liegt in einer
+LAVA|Ausgetretenes Magma
+LAWINE|Abgehende Schneemasse
+LEHM|Baustoff aus Ton und Sand
+LIBELLE|Schillerndes Fluginsekt am Teich
+LINSE|Optisches Bauteil
+LOTSE|Führt Schiffe sicher durchs Gewässer
+LUPE|Sherlocks Sehhilfe
+MAGNET|Eisenanzieher
+MARATHON|Schlachtort des Jahres 490 vor Christus
+MARMOR|Michelangelos Werkstoff
+MASKE|Requisit der antiken Bühne
+MELONE|Große Frucht oder runder Hut
+MINUTE|Sechzigstel einer Stunde
+MOSEL|Weinfluss, der in Koblenz mündet
+MUSEUM|Louvre oder Prado
+MUSKEL|Bizeps
+NASHORN|Dickhäuter mit Spitze auf der Schnauze
+NEKTAR|Göttertrank
+NORDEN|Kompassrichtung
+OASE|Siwa in Ägypten ist eine
+OBOE|Holzblasinstrument, das den Kammerton angibt
+OLIVE|Athenes Baumfrucht
+OPER|Gattung von Fidelio und Tosca
+ORGEL|Königin der Instrumente
+ORKAN|Windstärke zwölf
+OSTERN|Hochfest nach dem ersten Frühlingsvollmond
+OZEAN|Weltmeer
+PALME|Dattelträgerin
+PANTHER|Rilkes Tier im Jardin des Plantes
+PAPRIKA|Gemüse in Rot, Gelb und Grün
+PARIS|Er entführte Helena
+PEDAL|Wird beim Radfahren getreten
+PELIKAN|Vogel mit großem Kehlsack
+PFEFFER|Wo er wächst, wünscht man manchen hin
+PILZ|Fungus
+PINSEL|Haariges Malutensil
+PIRAT|Störtebeker war einer
+PLANET|Wandelstern
+POKAL|Trophäe für den Sieger
+POLEN|Land mit der Hauptstadt Warschau
+PRAG|Ort eines folgenreichen Fenstersturzes
+PUDEL|Mephistos erste Tarnung
+RAKETE|Wernher von Brauns Metier
+RABE|Hugin oder Munin
+REGAL|Möbel für viele Bücher
+REVIER|Gebiet des Försters
+ROBBE|Meerestier, das gern auf Sandbänken ruht
+ROMAN|Effi Briest zum Beispiel
+RUINE|Burgrest
+SAFARI|Reise zu den wilden Tieren Afrikas
+SAHNE|Geschlagen auf dem Kuchen
+SAMT|Florgewebe
+SATTEL|Sitz auf dem Pferderücken
+SCHACH|Königliches Spiel
+SEGEL|Fock oder Spinnaker
+SEIDE|Handelsgut einer berühmten Straße
+SIRENE|Verführerische Sängerin der Odyssee
+SKELETT|Alle Knochen zusammen
+SPARGEL|Königliches Gemüse im Frühling
+SPIEGEL|Reflektor oder Nachrichtenmagazin
+SPINAT|Lieblingsgemüse des Matrosen mit den dicken Armen
+STATUE|Standbild
+STORCH|Adebar
+TANGO|Piazzollas Tanz
+TANNE|Abies
+TAUBE|Frieden symbolisierte sie bei Picasso
+TENNIS|Sport in Wimbledon
+TINTE|Flüssigkeit im Füller
+TORNADO|Zerstörerischer Wirbelsturm
+TUNNEL|Führt durch den Berg
+TURNIER|Wettkampf der Ritter
+VIOLINE|Paganinis Instrument
+VULKAN|Römischer Gott des Feuers
+WAAGE|Attribut der Justitia
+WAFFEL|Gebäck aus dem gemusterten Eisen
+WALZER|Straußsche Spezialität
+WIEN|Hier starb Mozart
+ZEBRA|Unpaarhufer mit Tarnmuster
+ZELT|Nomadenbehausung
+ZIMT|Baumrinde als Gewürz
+ZIRKUS|Manegenspektakel
+ZWERG|Alberich zum Beispiel
+ABSURD|Widersinnig, völlig unvernünftig
+AGENDA|Liste der Tagesordnungspunkte
+AKKORD|Zusammenklang mehrerer Töne
+ALIBI|Nachweis, nicht am Tatort gewesen zu sein
+ALLEE|Von Bäumen gesäumte Straße
+AMBOSS|Unterlage des Schmieds
+AMEN|So sei es
+ANEKDOTE|Kurze, pointierte Begebenheit
+ANTIKE|Zeit der alten Griechen und Römer
+APATHIE|Teilnahmslosigkeit
+ARIE|Sologesang auf der Musikbühne
+ASKET|Enthaltsam lebender Mensch
+ASPEKT|Gesichtspunkt
+ATHEN|Stadt der Akropolis
+ATOLL|Ringförmiges Korallenriff
+AUKTION|Versteigerung
+AZUR|Himmelblau
+BALSAM|Wohltat für die Seele
+BANAL|Alltäglich, nichtssagend
+BARITON|Männerstimme zwischen Tenor und Bass
+BASALT|Dunkles vulkanisches Gestein
+BIWAK|Lager im Freien
+BOLERO|Berühmtes Orchesterwerk von Ravel
+BONSAI|Japanischer Miniaturbaum
+BRISANT|Hochaktuell und konfliktgeladen
+CHAOS|Heilloses Durcheinander
+CREDO|Glaubensbekenntnis
+DEBAKEL|Schwere Niederlage, Fiasko
+DEKADE|Zeitraum von zehn Jahren
+DELTA|Verzweigte Flussmündung
+DEMENTI|Offizieller Widerruf
+DILEMMA|Zwickmühle
+DISKRET|Verschwiegen, unauffällig
+DOGMA|Unumstößlicher Lehrsatz
+DOMIZIL|Wohnsitz
+DUBIOS|Zweifelhaft
+EBBE|Gegenteil der Flut
+EKLAT|Aufsehen erregender Skandal
+ELAN|Schwung, Begeisterung
+ELBE|Dresden und Hamburg liegen an ihr
+ELITE|Auslese der Besten
+EMBLEM|Kennzeichen, Sinnbild
+EMPATHIE|Einfühlungsvermögen
+ENKLAVE|Vom eigenen Staat umschlossenes fremdes Gebiet
+EPOS|Lange Erzählung in Versen
+EREMIT|Einsiedler
+EROSION|Abtragung des Bodens durch Wind und Wasser
+ETAPPE|Teilstrecke der Tour de France
+EUPHORIE|Überschwängliche Hochstimmung
+EXIL|Aufenthalt in der Verbannung
+FASSADE|Schauseite eines Hauses
+FATAL|Verhängnisvoll
+FAZIT|Schlussfolgerung, Ergebnis
+FIASKO|Totaler Misserfolg
+FILIGRAN|Sehr fein gearbeitet
+FJORD|Norwegischer Meeresarm
+FLORA|Pflanzenwelt
+FOSSIL|Versteinertes Lebewesen
+FRAGIL|Zerbrechlich
+FRESKO|Malerei auf frischem Putz
+FURIE|Römische Rachegöttin
+GAGE|Honorar des Künstlers
+GENESIS|Erstes Buch Mose
+GLOSSE|Spöttischer Zeitungskommentar
+GONDEL|Venezianisches Boot
+GRANAT|Dunkelroter Halbedelstein
+HABITAT|Lebensraum einer Tierart
+HEKTIK|Übertriebene Eile
+HORIZONT|Dort scheinen Himmel und Erde sich zu treffen
+HYMNE|Feierlicher Lobgesang
+IDOL|Angehimmeltes Vorbild
+IKONE|Heiligenbild der Ostkirche
+ILLUSION|Trügerische Vorstellung
+IMKER|Er hält fleißige Völker
+IMPULS|Anstoß, Anregung
+INDIZ|Hinweis bei der Ermittlung
+INTRIGE|Hinterhältiges Ränkespiel
+IRONIE|Feiner, verdeckter Spott
+JASMIN|Duftender Zierstrauch, aromatisiert auch Tee
+KALIF|Islamischer Herrschertitel, auch im Hauff-Märchen
+KANON|Zeitversetzter mehrstimmiger Gesang
+KATHARSIS|Seelische Reinigung durch die Tragödie
+KLAUSEL|Einschränkender Vertragszusatz
+KOMET|Schweifstern
+KONSENS|Übereinstimmung der Meinungen
+KONTUR|Umrisslinie
+KRATER|Trichterförmige Öffnung eines Vulkans
+KURIOS|Seltsam, merkwürdig
+LATENT|Unterschwellig vorhanden
+LEGENDE|Zeichenerklärung einer Karte
+LIAISON|Liebesverhältnis
+LOIRE|Fluss der französischen Schlösser
+LORBEER|Kranz für Sieger, Blatt für die Soße
+LOYAL|Treu ergeben
+MAKABER|Auf schaurige Weise mit dem Tod spaßend
+MANKO|Fehlbetrag, Mangel
+MEMOIREN|Lebenserinnerungen
+METAPHER|Bildhafter Ausdruck
+METEOR|Leuchterscheinung, im Volksmund Sternschnuppe
+MIKADO|Geschicklichkeitsspiel mit dünnen Stäben
+MIMIK|Mienenspiel
+MOSAIK|Bild aus vielen kleinen Steinchen
+MUMIE|Einbalsamierter Pharao
+MYTHOS|Götter- und Heldensage
+NAIV|Kindlich gutgläubig
+NEKROLOG|Nachruf auf einen Verstorbenen
+NOMADE|Mensch ohne festen Wohnsitz
+NOVELLE|Prosaform zwischen Kurzgeschichte und Roman
+NUANCE|Feine Abstufung
+OBELISK|Spitz zulaufende Steinsäule aus Ägypten
+OBOLUS|Kleiner Geldbeitrag, einst griechische Münze
+ODYSSEE|Zehnjährige Irrfahrt
+OMEN|Vorzeichen
+OPTION|Wahlmöglichkeit
+ORAKEL|Weissagungsstätte in Delphi
+ORIGAMI|Japanische Kunst des Papierfaltens
+OSLO|Hauptstadt am Fjord
+PALETTE|Farbmischbrett des Malers
+PANORAMA|Rundblick
+PARODIE|Verspottende Nachahmung
+PATHOS|Feierliche Ergriffenheit
+PATINA|Grüne Schicht auf altem Kupfer
+PHLOX|Flammenblume
+PIGMENT|Farbgebender Stoff
+PLAGIAT|Geistiger Diebstahl
+POLEMIK|Scharfer, unsachlicher Angriff in der Debatte
+PRISMA|Zerlegt Licht in seine Farben
+PROLOG|Vorrede im Theater
+QUARZ|Mineral, das auch Uhren antreibt
+RESONANZ|Mitschwingen, Widerhall
+RHETORIK|Redekunst
+RITUAL|Feierlicher Brauch mit festem Ablauf
+RIVALE|Nebenbuhler
+ROKOKO|Verspielter Stil nach dem Barock
+SABOTAGE|Absichtliche Störung eines Betriebs
+SATIRE|Spöttische Kunstform
+SAVANNE|Afrikanische Graslandschaft
+SKEPSIS|Zweifelnde Haltung
+SKIZZE|Flüchtiger Entwurf
+SONATE|Mehrsätziges Instrumentalstück
+SONETT|Gedichtform mit vierzehn Zeilen
+SPAGAT|Turnfigur mit gespreizten Beinen
+STEPPE|Baumlose Graslandschaft in Asien
+STOIKER|Unerschütterlicher Mensch
+SULTAN|Orientalischer Herrscher
+SYMBIOSE|Zusammenleben zu beiderseitigem Nutzen
+TABU|Darüber spricht man nicht
+TAIFUN|Wirbelsturm in Ostasien
+TALISMAN|Glücksbringer
+TENOR|Hohe Männerstimme
+TERRASSE|Befestigter Platz hinterm Haus
+THESE|Behauptung, die zu beweisen ist
+TORSO|Statue ohne Kopf und Glieder
+TRILOGIE|Dreiteiliges Werk
+TUNDRA|Baumlose Kältesteppe
+UNIKAT|Einzelstück
+UTOPIE|Wunschbild einer idealen Welt
+VAGE|Unbestimmt, verschwommen
+VENTIL|Regelt den Luftstrom im Reifen
+VETO|Einspruch, der alles blockiert
+VISION|Zukunftsbild
+ZENIT|Höchster Punkt am Himmel
+ZITADELLE|Festung innerhalb einer Stadt
+ZYKLUS|Regelmäßig wiederkehrender Ablauf
+AAR|Längster Fluss ganz in der Schweiz
+AAS|Tierkadaver
+ABT|Klostervorsteher
+ACHSE|Rad- oder Drehmittelpunkt
+ACHT|Mittelalterliche Rechtlosigkeit
+ADEL|Früher privilegierter Stand
+ADER|Blutbahn
+ADRIA|Meer vor Venedig
+AERA|Zeitalter
+AFFE|Teil des Ordens der Primaten
+AGAVE|Tequila-Pflanze
+AGIO|Aufgeld
+AHLE|Pfriem des Schusters
+AHN|Vorfahr
+AHORN|Sirupbaum
+AKT|Bühnenaufzug
+AKTE|Vorgangsmappe
+AKNE|Hautunreinheit in der Pubertät
+ALARM|Warnsignal
+ALBA|Trüffelstadt im Piemont
+ALGE|Einfache Wasserpflanze
+ALIAS|Auch bekannt als
+ALM|Bergweide
+ALOE|Heilpflanze mit fleischigen Blättern
+ALPAKA|Wolllieferant der Anden
+ALT|Tiefe Frauenstimme
+ALTAR|Opfertisch
+AMOR|Römischer Liebesgott
+AMSEL|Schwarzdrossel
+AMT|Behörde
+ANDEN|Südamerikanisches Hochgebirge
+ANGEL|Drehpunkt der Tür
+ANIS|Gewürz im Ouzo
+ANMUT|Grazie
+ANNO|Im Jahre, lateinisch
+ANODE|Pluspol der Elektrolyse
+ARA|Langschwänziger Papagei
+ARAL|Verlandender See in Zentralasien
+ARCHE|Noahs Schiff
+AREAL|Bodenfläche
+ARES|Griechischer Kriegsgott
+ARGON|Edelgas mit der Ordnungszahl 18
+ARM|Mittellos
+ARNO|Fluss durch Florenz
+ART|Biologische Spezies
+ASSEL|Krebstier unter feuchten Steinen
+ASIEN|Größter Erdteil
+ASS|Punktgewinn direkt beim Aufschlag
+AST|Baumteil
+ASTER|Herbstblume, nach dem Stern benannt
+ATEM|Odem
+ATLANTIK|Meer zwischen zwei Welten
+ATOM|Angeblich unteilbares Teilchen
+AUE|Flussniederung
+AURA|Ausstrahlung
+AUSTER|Perlenproduzentin
+AXT|Fällwerkzeug
+BAAL|Frühes Drama von Brecht
+BACH|Thomaskantor
+BAHRE|Krankentrage
+BAKU|Hauptstadt am Kaspischen Meer
+BALI|Insel der Götter in Indonesien
+BANN|Kirchenausschluss
+BARDE|Keltischer Dichtersänger
+BARREN|Turngerät oder Goldstück
+BASE|Kusine oder Gegenstück zur Säure
+BASIS|Grundlage
+BAST|Bindematerial des Gärtners
+BEIL|Kurzes Hauwerkzeug
+BELEG|Quittung
+BERN|Sitz des Schweizer Bundesrats
+BETA|Zweiter griechischer Buchstabe
+BIENNALE|Kunstschau im Zweijahresrhythmus
+BINSE|Sumpfgras, in das manches geht
+BISON|Präriebewohner
+BLEI|Metall mit dem Symbol Pb
+BOA|Würgeschlange oder Federschal
+BOE|Heftiger Windstoß
+BOHNE|Kern der Kaffeefrucht
+BOJE|Schwimmendes Seezeichen
+BONN|Beethovens Geburtsstadt
+BORKE|Baumrinde
+BORNEO|Drittgrößte Insel der Welt
+BOTE|Überbringer
+BRAUT|Schleierträgerin
+BRISE|Leichter Seewind
+BRONZE|Legierung aus Kupfer und Zinn
+BUG|Schiffsvorderteil
+BUSSARD|Mäusejäger der Lüfte
+CELLO|Kniegeige
+CHINA|Reich der Mitte
+CHOR|Sängergruppe oder Kirchenteil
+CODE|Geheimschrift
+COMO|Oberitalienischer See
+CREME|Salbe
+DAME|Schachfigur
+DARM|Verdauungsorgan
+DATTEL|Palmenfrucht
+DEGEN|Fechtwaffe
+DEICH|Küstenschutzwall
+DELLE|Eingedrückte Stelle
+DEPOT|Lager
+DETAIL|Einzelheit
+DEVISE|Wahlspruch
+DIEB|Langfinger
+DIELE|Fußbodenbrett
+DIVA|Kapriziöser Bühnenstar
+DOGE|Venezianisches Staatsoberhaupt
+DOHLE|Kleiner Rabenvogel
+DOLCH|Damon trug ihn im Gewande
+DOM|Bischofskirche
+DORN|Stachel
+DORSCH|Junger Kabeljau
+DOSE|Konservenbehälter
+DRAMA|Bühnenstück
+DUELL|Zweikampf
+DUENE|Sandhügel an der Küste
+DUO|Zwei Musiker
+DUNST|Feiner Nebel
+DUR|Tongeschlecht
+EBER|Männliches Schwein
+EBENE|Flachland
+EBRO|Fluss durch Saragossa
+EDAM|Käsestadt am IJsselmeer
+EDEL|Vornehm
+EDEN|Biblisches Paradies
+EFEU|Immergrüne Kletterpflanze
+EGEL|Blutsaugender Wurm
+EGER|Nebenfluss der Elbe in Böhmen
+EGGE|Ackergerät mit Zinken
+EGO|Das Ich
+EHE|Bund fürs Leben
+EHRE|Ansehen
+EHRGEIZ|Streben nach Erfolg
+EID|Schwur
+EIFEL|Vulkanisches Mittelgebirge
+EIGER|Berg mit berüchtigter Nordwand
+EILE|Hast
+EIMER|Gefäß mit Henkel
+EINERLEI|Eintönigkeit
+EIS|Gefrorenes Wasser
+EISEN|Metall mit dem Symbol Fe
+EITEL|Selbstverliebt
+ELCH|Größte Hirschart
+ELEND|Bittere Not
+ELF|Fußballmannschaft
+ELFE|Zarter Naturgeist
+ELSASS|Region um Straßburg
+ELSTER|Diebischer Vogel bei Rossini
+EMIR|Arabischer Fürst
+EMS|Fluss durch Rheine
+EMU|Australischer Laufvogel
+ENDE|Schluss
+ENERGIE|Physikalisches Arbeitsvermögen
+ENGE|Schmale Stelle
+ENKEL|Kindeskind
+ENNS|Nebenfluss der Donau in Österreich
+ENZ|Nebenfluss des Neckars
+ENZIAN|Blaue Alpenblume
+EPIK|Erzählende Dichtkunst
+EPIGONE|Unschöpferischer Nachahmer
+EPOCHE|Zeitabschnitt
+ERBE|Nachlassempfänger
+ERDE|Dritter Planet
+ERIKA|Heidekraut
+ERLE|Feuchtigkeit liebender Laubbaum
+ERLKOENIG|Getarnter Prototyp auf der Straße
+ERNST|Humorlos, seriös
+ERNTE|Einbringen der Feldfrüchte
+EROS|Griechischer Liebesgott
+ERZ|Metallhaltiges Gestein
+ESCHE|Baum der Weltachse Yggdrasil
+ESSAY|Geistreiche Abhandlung
+ESSE|Schmiedekamin
+ESSEN|Ruhrgebietsstadt der Krupps
+ESTE|Balte
+ESTRAGON|Wartet mit Wladimir auf Godot
+ETAGE|Stockwerk
+ETAT|Haushaltsplan
+ETHIK|Sittenlehre
+ETSCH|Fluss durch Verona
+ETUI|Futteral
+EURO|Nachfolger der Mark
+EVA|Rippengeschöpf
+FADEN|Zwirn
+FALTER|Schmetterling
+FARCE|Derbe Posse oder Füllmasse
+FASAN|Hühnervogel mit langem Schwanz
+FASS|Weinbehälter des Küfers
+FAUN|Bocksbeiniger Waldgott
+FEE|Märchengestalt mit drei Wünschen
+FEHDE|Privatkrieg im Mittelalter
+FEIGE|Frucht, deren Blatt Adam bedeckte
+FELS|Massives Gestein
+FERSE|Achilles' wunder Punkt
+FIEBER|Erhöhte Temperatur
+FINTE|Täuschungsmanöver
+FIRMA|Unternehmen
+FIRN|Altschnee im Hochgebirge
+FLAUTE|Windstille
+FLOETE|Zauberinstrument bei Mozart
+FLORETT|Leichte Stichwaffe
+FOEHN|Warmer Fallwind
+FREVEL|Verstoß gegen die heilige Ordnung
+FRIST|Zeitlimit
+FRONT|Vorderseite
+FUGE|Kontrapunktisches Musikstück
+FULDA|Quellfluss der Weser
+FUROR|Raserei
+GABE|Geschenk
+GALA|Festveranstaltung
+GALLE|Leberflüssigkeit
+GAMS|Kletterkünstlerin der Alpen, kurz
+GAS|Einer der Aggregatzustände
+GASSE|Schmale Straße
+GEBET|Zwiesprache mit Gott
+GEIER|Aasfresser mit kahlem Kopf
+GEIZ|Eine der sieben Todsünden
+GEN|Erbanlage
+GENF|Stadt am Ausfluss der Rhone
+GENIE|Überragend begabter Mensch
+GENRE|Kunstgattung
+GENUA|Heimatstadt des Kolumbus
+GERA|Geburtsstadt von Otto Dix
+GERSTE|Braugetreide
+GESTE|Handbewegung
+GIER|Unersättlichkeit
+GIFT|Curare oder Arsen
+GLAS|Schmelze aus Quarzsand
+GLUT|Flammenloser Brand
+GNEIS|Metamorphes Gestein
+GNOM|Erdgeist
+GNU|Afrikanische Antilope
+GOBI|Asiatische Wüste
+GOLEM|Lehmfigur des Prager Rabbi Löw
+GOLF|Meeresbucht oder Rasensport
+GOTIK|Stil der Spitzbögen
+GRAB|Letzte Ruhestätte
+GRAF|Adliger zwischen Freiherr und Fürst
+GRAL|Kelch der Artusritter
+GRAM|Kummer
+GRANATE|Explosives Geschoss
+GRAT|Bergkamm
+GREIS|Alter Mann
+GRIEG|Komponist der Peer-Gynt-Suiten
+GROTTE|Höhle
+GUNST|Wohlwollen
+HADES|Griechische Unterwelt
+HAGEL|Körniger Niederschlag
+HAI|Knorpelfisch
+HAIN|Lichtes Wäldchen
+HAITI|Westteil von Hispaniola
+HALM|Getreidestängel
+HAMLET|Dänenprinz
+HANF|Seilerrohstoff
+HARN|Nierenprodukt
+HARZ|Gebirge mit dem Brocken
+HAST|Übergroße Eile
+HEBEL|Archimedes wollte damit die Welt bewegen
+HEER|Landstreitkräfte
+HEGEL|Philosoph der Dialektik
+HEIDE|Ungläubiger oder karge Landschaft
+HEINE|Dichter des Wintermärchens
+HEKTAR|Zehntausend Quadratmeter
+HELD|Siegfried, Achill oder Hektor
+HELIUM|Gas im Luftballon
+HERA|Gattin des Zeus
+HEROLD|Verkünder im Mittelalter
+HERNE|Stadt im Ruhrgebiet
+HESSE|Autor des Steppenwolfs
+HIRSE|Glutenfreies Spelzgetreide
+HIRTE|Schäfer
+HOBEL|Tischlerwerkzeug
+HOHN|Beißender Spott
+HORDE|Wilde Schar
+HORN|Blechblasinstrument
+HORT|Schatz der Nibelungen
+HUF|Zehenschutz des Pferdes
+HUMUS|Fruchtbarer Bodenbestandteil
+IBIS|Heiliger Vogel der Ägypter
+IBSEN|Dramatiker der Nora
+IDEE|Einfall
+IDIOM|Spracheigentümlichkeit
+IDYLL|Friedliches Bild ländlichen Lebens
+ILIAS|Epos über den Kampf um Troja
+ILLER|Fluss durch Kempten
+ILTIS|Marder mit Stinkdrüse
+IMAGE|Bild in der Öffentlichkeit
+INDEX|Stichwortverzeichnis
+INDIGO|Blauer Farbstoff
+INDUS|Strom in Pakistan
+INKA|Herrscher von Cusco
+INN|Fluss durchs Engadin
+IRAN|Früher Persien
+IRIS|Regenbogenhaut
+IRRTUM|Falsche Annahme
+ISAR|Fluss durch München
+ISCHIA|Insel im Golf von Neapel
+ISEGRIM|Wolf in der Fabel
+ISLAM|Weltreligion
+ITHAKA|Heimatinsel des Odysseus
+JADE|Grüner Schmuckstein
+JAVA|Insel mit der Stadt Jakarta
+JENA|Stadt der Zeiss-Werke
+JOLLE|Kleines Segelboot
+JUNI|Monat der Sommersonnenwende
+JUPITER|Größter Planet
+KADER|Auswahl der Sportler
+KAFKA|Er ließ Gregor Samsa erwachen
+KAIN|Brudermörder
+KAIRO|Metropole am Nil
+KALK|Ablagerung im Wasserkocher
+KANT|Königsberger Philosoph
+KANTE|Schnittlinie zweier Flächen
+KAP|Landvorsprung
+KAPER|Eingelegte Blütenknospe
+KARAT|Edelsteingewicht
+KARDINAL|Papstwähler
+KARG|Dürftig
+KARST|Zerklüftete Kalklandschaft
+KASTE|Abgeschlossene Gesellschaftsschicht
+KATHODE|Gegenpol der Anode
+KEHLE|Gurgel
+KEIL|Spaltwerkzeug
+KEIM|Pflanzentrieb
+KELCH|Abendmahlsgefäß
+KELTER|Weinpresse
+KEPLER|Entdecker der Planetengesetze
+KERN|Atommittelpunkt
+KIEL|Unterster Längsbalken des Schiffs
+KIEMEN|Atmungsorgane der Fische
+KIES|Grober Sand, salopp Geld
+KIEW|Stadt am Dnjepr
+KINN|Unterster Gesichtsteil
+KLAGE|Beginn des Zivilprozesses
+KLEE|Futterpflanze oder Maler des Blauen Reiters
+KLEIST|Autor des zerbrochenen Krugs
+KLERUS|Priesterstand
+KLIMT|Maler des Kusses
+KLIPPE|Schroffer Küstenfels
+KNAUF|Runder Griff
+KOBALT|Metall mit Koboldnamen
+KOBRA|Brillenschlange
+KOJE|Schlafplatz auf See
+KOKON|Seidenraupenhülle
+KOLIBRI|Schwirrflieger am Blütenkelch
+KOLIK|Krampfartiger Leibschmerz
+KONDOR|Größter Andenvogel
+KONGO|Zweitlängster Strom Afrikas
+KORAN|Buch mit 114 Suren
+KORFU|Nördlichste Ionische Insel
+KORSIKA|Napoleons Geburtsinsel
+KRAN|Lastenheber
+KRETA|Insel des Minotaurus
+KREBS|Tierkreiszeichen im Sommer
+KRISE|Schwierige Lage
+KRUME|Ackerboden oder Brotrest
+KUBA|Größte Antilleninsel
+KULT|Religiöse Verehrung
+KUR|Heilbehandlung
+KURS|Fahrtrichtung oder Aktienwert
+LAGER|Magazin
+LAIE|Nichtfachmann
+LAMA|Buddhistischer Mönch oder Andentier
+LANZE|Turnierwaffe des Ritters
+LARVE|Insekt vor der Verpuppung
+LASER|Gebündelter Lichtstrahl
+LASSO|Wurfschlinge
+LATEIN|Ciceros Sprache
+LAUB|Blätterkleid
+LAUNE|Stimmung
+LAUS|Blut- oder Pflanzensauger
+LEDER|Gegerbte Haut
+LEE|Windabgewandte Seite
+LEERE|Vakuum
+LEHEN|Leihgut im Mittelalter
+LEID|Seelischer Schmerz
+LEIER|Attribut des Orpheus
+LEINE|Fluss durch Hannover
+LENA|Sibirischer Strom
+LENZ|Dichterisch: Frühling
+LERCHE|Morgenvogel bei Romeo und Julia
+LESSING|Vater der Minna von Barnhelm
+LETTE|Bewohner von Riga
+LIGA|Spielklasse
+LILIE|Wappenblume der Bourbonen
+LIMA|Hauptstadt von Peru
+LIMES|Römischer Grenzwall
+LINDE|Tanzbaum der Dörfer
+LINZ|Hauptstadt von Oberösterreich
+LIRA|Währung vor dem Euro in Rom
+LISZT|Schöpfer der Ungarischen Rhapsodien
+LITER|Kubikdezimeter
+LOB|Anerkennung
+LOGE|Theaterplatz oder Freimaurerbund
+LOKI|Listiger nordischer Gott
+LORE|Schienenwagen im Bergwerk
+LOS|Schicksal
+LOT|Senkblei
+LUCHS|Pinselohrige Wildkatze
+LUNGE|Atmungsorgan
+LUNTE|Zündschnur oder Fuchsschwanz
+LUV|Windzugewandte Seite
+LYRA|Altgriechisches Saiteninstrument
+LYRIK|Dichtungsgattung in Versen
+MAAS|Fluss durch Lüttich
+MAGD|Bäuerliche Dienerin
+MAGIE|Zauberkunst
+MAHLER|Komponist der Sinfonie der Tausend
+MAIN|Fluss durch Würzburg
+MAINZ|Gutenbergs Heimatstadt
+MALTA|Inselstaat mit der Hauptstadt Valletta
+MANN|Verfasser des Zauberbergs
+MARDER|Kabelbeißer unter der Motorhaube
+MARIA|Königin von Schottland bei Schiller
+MARS|Roter Planet
+MAST|Segelträger
+MATT|Ende einer Schachpartie
+MAUT|Straßenbenutzungsgebühr
+MEDEA|Kindsmörderin der Sage
+MEDUSA|Ihr Blick versteinerte
+MEISE|Singvogel am Knödel
+MEKKA|Pilgerziel der Muslime
+MELASSE|Sirupartiger Rest der Zuckergewinnung
+MENSA|Studentenkantine
+MERKUR|Sonnennächster Planet
+MESSE|Gottesdienst oder Handelsschau
+METHAN|Hauptbestandteil des Erdgases
+METRO|Pariser Untergrundbahn
+MIENE|Gesichtsausdruck
+MIETE|Wohnentgelt
+MILAN|Gabelschwänziger Greifvogel
+MILBE|Winziges Spinnentier
+MINE|Bergwerk oder Stifteinlage
+MINERVA|Römische Göttin der Weisheit
+MINNE|Ritterliche Liebe
+MISTEL|Druidenpflanze
+MITRA|Bischofsmütze
+MODE|Dior und Chanel prägten sie
+MOEWE|Titelvogel bei Tschechow
+MOHN|Klatschblume am Feldrand
+MOLCH|Schwanzlurch
+MOLE|Hafendamm
+MOLL|Tongeschlecht
+MONET|Maler der Seerosen
+MOOR|Räuber bei Schiller
+MOOS|Waldbodenpolster
+MOPED|Kleinkraftrad
+MORAL|Sittliches Empfinden
+MORSE|Erfinder eines Telegrafenalphabets
+MOST|Vergorener Obstsaft
+MOTIV|Beweggrund
+MOTTE|Pulloverfresserin
+MUEHLE|Brettspiel mit neun Steinen
+MUSE|Klio oder Erato
+MUT|Courage
+NABE|Radmitte
+NADEL|Nähgerät
+NAGEL|Hornplatte am Finger
+NAMIBIA|Früheres Deutsch-Südwestafrika
+NARBE|Verheilte Wunde
+NARR|Hofspaßmacher
+NARZISS|In sich selbst verliebter Jüngling
+NATTER|Ungiftige Schlange
+NEAPEL|Stadt am Vesuv
+NEID|Missgunst
+NELKE|Blume im Knopfloch
+NEON|Edelgas der Leuchtreklame
+NEPAL|Staat im Himalaja
+NEPTUN|Dreizackträger
+NERO|Kaiser beim Brand Roms
+NERV|Reizleiter
+NERZ|Pelztier
+NESSEL|Brennende Pflanze
+NEST|Horst
+NETZ|Fanggerät des Fischers
+NIERE|Paariges Filterorgan
+NIL|Strom durch Assuan
+NISCHE|Mauervertiefung
+NIXE|Wasserwesen
+NOAH|Biblischer Schiffbauer
+NORM|Richtschnur
+NORNE|Nordische Schicksalsgöttin
+NOTAR|Beglaubiger
+NOTE|Zensur oder Tonzeichen
+NOUGAT|Süße Nuss-Kakao-Masse
+NUSS|Schließfrucht
+OBER|Kellner oder Spielkarte
+OBST|Früchte
+OCHSE|Kastriertes Rind
+OCKER|Gelbbraune Erdfarbe
+ODE|Feierliches Gedicht
+ODEM|Lebenshauch
+ODER|Grenzfluss zu Polen
+ODESSA|Hafenstadt mit Potemkinscher Treppe
+ODIN|Göttervater mit einem Auge
+OEL|Schwarzes Gold
+OESE|Gegenstück zum Haken
+OHM|Einheit des elektrischen Widerstands
+OMAN|Sultanat in Arabien
+OMEGA|Letzter griechischer Buchstabe
+OMSK|Stadt am Irtysch
+OPAL|Schillernder Schmuckstein
+OPIUM|Eingetrockneter Milchsaft einer Mohnkapsel
+OPUS|Künstlerisches Werk
+ORDEN|Klostergemeinschaft oder Auszeichnung
+ORIENT|Morgenland
+ORION|Himmelsjäger
+ORPHEUS|Er verlor Eurydike durch einen Blick
+ORT|Platz, Stelle
+OSIRIS|Ägyptischer Gott des Jenseits
+OSTEN|Himmelsrichtung des Sonnenaufgangs
+OTTER|Fischfressender Marder
+OVAL|Eiförmig
+OZON|Schutzgas der Stratosphäre
+PAKT|Fausts Abmachung
+PAN|Flötender Hirtengott
+PAPST|Oberhaupt im Vatikan
+PARKA|Kapuzenjacke
+PASS|Gebirgsübergang oder Ausweis
+PATE|Taufzeuge
+PATT|Remis durch Bewegungsunfähigkeit
+PAUKE|Kesselförmiges Schlaginstrument
+PEGASUS|Dichterross
+PEIN|Qual
+PERLE|Austernschatz
+PERU|Land von Machu Picchu
+PEST|Schwarzer Tod
+PETERSILIE|Doldenblütler auf der Kartoffel
+PFAU|Radschläger
+PFEIL|Tells Geschoss
+PFLUG|Schollenwender
+PHASE|Entwicklungsabschnitt
+PIANO|Leise in der Musik
+PIROL|Goldgelber Singvogel
+PISA|Stadt mit schiefem Wahrzeichen
+PLATON|Schüler des Sokrates
+PLUTO|Seit 2006 nur noch Zwergplanet
+POET|Dichter
+POL|Achsenendpunkt der Erde
+POLO|Mannschaftssport zu Pferde
+PORE|Hautöffnung
+PORTO|Briefgebühr
+POSSE|Derber Schwank
+PRADO|Museum in Madrid
+PRIMEL|Schlüsselblume
+PRINZ|Königssohn
+PROSA|Ungebundene Rede
+PROVINZ|Verwaltungsgebiet, oft belächelt
+PSALM|Lied Davids
+PUDER|Kosmetikum
+PULS|Pochen am Handgelenk
+PUMA|Berglöwe
+QUITTE|Pelziges Kernobst
+RABATT|Preisnachlass
+RADAR|Vorwärts wie rückwärts gelesenes Ortungsgerät
+RADON|Radioaktives Edelgas
+RAHM|Milchfett
+RAIN|Ackergrenze
+RAKI|Türkischer Anisschnaps
+RAMPE|Schräge Auffahrt
+RAND|Währung in Südafrika
+RANG|Stufe in der Hierarchie
+RANKE|Kletterorgan der Pflanze
+RARITAET|Seltenes Stück
+RASEN|Kurz geschnittenes Grün
+RASSEL|Babyspielzeug
+RAST|Pause der Wanderer
+RATTE|Pestüberträgerin
+RAUB|Diebstahl mit Gewalt
+RAUPE|Schmetterling in spe
+RAUTE|Viereck im bayerischen Wappen
+REBE|Weinstock
+REBELL|Aufständischer
+REDE|Demosthenes übte sie mit Kieseln
+REFORM|Neuordnung
+REGENT|Herrscher
+REH|Bambis Verwandte im deutschen Wald
+REIF|Gefrorener Tau
+REIHER|Stelzvogel am Fischteich
+REIM|Gleichklang im Vers
+REIN|Sauber, pur
+REISIG|Dürre Zweige
+RELIEF|Halbplastisches Bildwerk
+RELIKT|Überbleibsel
+REMBRANDT|Maler der Nachtwache
+REMIS|Unentschieden
+RENTE|Altersbezug
+RENTIER|Lappländischer Schlittenzieher
+RESPEKT|Hochachtung
+REST|Übriggebliebenes
+RETTICH|Biergartengemüse
+REUE|Bedauern der eigenen Tat
+RHODOS|Insel des Kolosses
+RHONE|Fluss durch Lyon
+RIESE|Goliath
+RIFF|Unterwasserklippe
+RIGA|Lettische Hauptstadt
+RILKE|Dichter des Panthers
+RIND|Wiederkäuer
+RITTER|Edelmann in Rüstung
+ROBE|Amtstracht des Richters
+ROCHE|Platter Knorpelfisch
+RODEO|Cowboywettkampf
+ROGGEN|Brotgetreide
+ROLLE|Schauspielerpart
+ROM|Stadt auf sieben Hügeln
+ROSS|Edles Reittier
+ROST|Eisenoxid
+RUBEL|Russische Währung
+RUBIN|Roter Edelstein
+RUDER|Steuer des Schiffs
+RUHM|Weites Ansehen
+RUHR|Nebenfluss des Rheins im Kohlerevier
+RUM|Zuckerrohrschnaps
+RUNE|Germanisches Schriftzeichen
+RUSS|Schornsteinablagerung
+SAALE|Fluss durch Halle
+SAAR|Fluss mit berühmter Schleife
+SAAT|Ausgebrachtes Korn
+SAGE|Mündlich überlieferte Erzählung
+SAITE|Schwingender Teil der Geige
+SALAMANDER|Schwarz-gelber Lurch
+SALBEI|Würzpflanze der Saltimbocca
+SALDO|Kontounterschied
+SALOME|Sie forderte den Kopf des Täufers
+SALUT|Ehrengruß mit Schüssen
+SALVE|Gleichzeitiges Feuern
+SAMOA|Inselstaat in der Südsee
+SARG|Totenschrein
+SATAN|Teufel
+SATURN|Beringter Planet
+SAUM|Umgenähter Stoffrand
+SCHILF|Uferröhricht
+SCHILLER|Räuber-Dichter
+SEELE|Unsterblicher Teil des Menschen
+SEINE|Fluss durch Rouen
+SEKT|Prickelnder Wein
+SEKTE|Religiöse Splittergruppe
+SENAT|Rat im alten Rom
+SENSE|Arbeitsgerät des Gevatters Tod
+SERUM|Impfstoff
+SIEB|Küchengerät mit Löchern
+SIGNAL|Zeichen
+SILO|Futterspeicher
+SINAI|Berg der Zehn Gebote
+SIOUX|Volk des Sitting Bull
+SISAL|Agavenfaser
+SITTE|Brauch
+SOHLE|Unterseite des Schuhs
+SOLO|Einzelvortrag
+SOPRAN|Höchste Frauenstimme
+SORGE|Kummer um die Zukunft
+SPATEN|Umgrabgerät
+SPECHT|Zimmermann des Waldes
+SPERBER|Kleiner Verwandter des Habichts
+SPREE|Fluss durch Cottbus
+STAB|Dirigentenutensil
+STAR|Augenleiden oder Singvogel
+STEIN|Der von Sisyphos rollte immer zurück
+STEUER|Staatseinnahme oder Lenkrad
+STIL|Epochentypische Ausdrucksform
+STIRN|Gesichtspartie über den Brauen
+STOLA|Umhängetuch
+STROH|Gedroschene Halme
+SUED|Himmelsrichtung, kurz
+SUEZ|Ägyptische Kanalstadt
+SUMATRA|Indonesische Insel und Kaffeesorte
+SUMPF|Morast
+SUND|Meerenge
+SYRIEN|Land mit der Hauptstadt Damaskus
+TADEL|Rüge
+TAL|Bodensenke zwischen Bergen
+TALAR|Amtstracht des Pfarrers
+TALENT|Antike Geldeinheit oder Begabung
+TARIF|Lohnvereinbarung
+TAT|Vollbrachte Handlung
+TATORT|Sonntagskrimi
+TATZE|Bärenpranke
+TAU|Morgendliche Feuchtigkeit oder Seil
+TEE|Es gibt ihn als Assam und Darjeeling
+TEER|Früherer Straßenbelag
+TEIG|Rohmasse des Bäckers
+TELL|Er traf den Apfel
+TEMPEL|Antikes Heiligtum
+TERMIN|Festgesetzter Zeitpunkt
+TESSIN|Italienischsprachiger Kanton
+TEXT|Wortlaut
+THEMSE|Fluss durch Oxford
+THEMA|Gesprächsgegenstand
+THOR|Hammerschwinger der Germanen
+THRON|Herrschersitz
+TIBER|Fluss durch Rom
+TIBET|Heimat des Dalai Lama
+TITAN|Metall oder griechischer Riese
+TOGA|Römisches Gewand
+TOKIO|Früher Edo
+TON|Töpfermaterial
+TONNE|Behausung des Diogenes
+TORF|Brennstoff aus dem Moor
+TOTEM|Stammeszeichen
+TRAB|Gangart des Pferdes
+TRAKTAT|Gelehrte Abhandlung
+TRAN|Öl der Wale
+TRESOR|Panzerschrank
+TREUE|Penelopes Tugend
+TRIER|Porta-Nigra-Stadt
+TRIEST|Italienische Hafenstadt an der Adria
+TRIO|Drei Musiker
+TROJA|Schliemanns Fund
+TROLL|Nordischer Kobold
+TROST|Zuspruch im Leid
+TUBA|Tiefstes Blechblasinstrument
+TUGEND|Sittlich gute Eigenschaft
+TUMULT|Lärmendes Durcheinander
+TUNIS|Hauptstadt nahe dem antiken Karthago
+TUPFER|Wattebausch
+TURIN|Stadt des Grabtuchs
+TURNER|Reck- und Barrenathlet
+TUSCHE|Tinte des Kalligrafen
+UEBEL|Notwendiges Schlechtes
+UFER|Flussrand
+UHU|Größte Eule
+ULK|Spaß
+ULM|Einsteins Geburtsstadt
+ULME|Rüster
+UNFUG|Dummes Zeug
+UNKE|Kröte, die Unheil verkünden soll
+UNION|Vereinigung
+UNRAT|Professor bei Heinrich Mann
+URAL|Grenzgebirge Europas
+URAN|Radioaktives Metall
+URANUS|Siebter Planet
+URI|Kanton mit Hauptort Altdorf
+URNE|Wahlbehälter
+URTEIL|Richterspruch
+USEDOM|Ostseeinsel mit Kaiserbädern
+VAKUUM|Luftleerer Raum
+VASE|Blumengefäß
+VENE|Blutgefäß zum Herzen
+VENEDIG|Lagunenstadt
+VENUS|Schaumgeborene bei Botticelli
+VERDI|Komponist der Aida
+VERS|Gedichtzeile
+VESPER|Abendgebet oder Brotzeit
+VESUV|Er begrub Pompeji
+VIPER|Giftschlange
+VISIER|Klappe am Ritterhelm
+VISUM|Einreiseerlaubnis
+VITA|Lebenslauf
+VOGT|Gessler war einer
+VOTUM|Stimmabgabe
+WABE|Sechseckige Zelle
+WAGNER|Komponist des Fliegenden Holländers
+WAHN|Realitätsferne Einbildung
+WAL|Transportmittel des Jonas
+WALLIS|Kanton mit dem Matterhorn
+WAMS|Männerjacke der Renaissance
+WARAN|Große Echse
+WARTBURG|Luthers Versteck
+WARZE|Gutartige Hautwucherung
+WEBER|Schlesische Aufständische bei Hauptmann
+WEIHE|Priesterliche Segnung oder Greifvogel
+WEIMAR|Goethes Wohnort
+WEIN|Vergorener Traubensaft
+WELS|Bartträger im Fluss
+WERFT|Schiffsbauplatz
+WERRA|Quellfluss der Weser
+WERTHER|Goethes unglücklich Verliebter
+WESER|Fluss durch Bremen
+WESPE|Schwarz-gelbe Kaffeetafelbesucherin
+WIDDER|Schafbock oder Sternzeichen
+WIESEL|Flinker Kleinmarder
+WITWE|Lehár vertonte eine lustige
+WOTAN|Herr von Walhall
+WUCHER|Überhöhter Zins
+WUT|Heftiger Zorn
+YETI|Schneemensch
+ZANDER|Barschartiger Speisefisch
+ZAR|Iwan der Schreckliche war einer
+ZAREWITSCH|Russischer Thronfolger
+ZECHE|Bergwerk oder Wirtshausrechnung
+ZEDER|Baum in der Flagge des Libanon
+ZEHE|Fußglied oder Knoblauchteil
+ZENSUR|Kontrolle der Presse
+ZEPTER|Herrscherstab
+ZEUS|Vater der Athene
+ZIEL|Endpunkt des Rennens
+ZINK|Metall mit dem Symbol Zn
+ZINN|Metall mit dem Symbol Sn
+ZINS|Preis des Geldes
+ZOBEL|Sibirischer Pelzlieferant
+ZOLL|Grenzabgabe oder altes Längenmaß
+ZORN|Achills Gefühl zu Beginn der Ilias
+ZUNFT|Handwerkervereinigung
+ZWEIG|Autor der Schachnovelle
+ZYPERN|Insel der Aphrodite
+AB|Von diesem Zeitpunkt an
+AN|Eingeschaltet
+AU|Schmerzensruf
+DA|An dieser Stelle
+DU|Vertrauliche Anrede
+EI|Inhalt eines Osternests
+ES|Freuds Triebinstanz
+IM|Kurz für: in dem
+IN|Angesagt, modern
+JA|Wort am Traualtar
+OB|Fragendes Bindewort
+OH|Ausruf des Erstaunens
+RE|Kontraansage beim Skat
+SO|Auf diese Weise
+TU|Technische Hochschule, kurz
+UM|Rund herum
+UR|Ausgestorbenes Wildrind
+WO|An welchem Ort?
+ZU|Geschlossen
+EH|Ohnehin, süddeutsch
+IO|Jupitermond
+LI|Chinesisches Wegemaß
+PO|Fluss durch Turin
+RA|Ägyptischer Sonnengott
+SI|Italienisches Ja
+EL|Spanischer Artikel
+LA|Französischer Artikel
+NO|Englische Ablehnung
+AS|Altrömische Münze
+ER|Männliches Fürwort
+WIR|Ein Plural, mit dem der König sich meint
+AHA|Ausruf plötzlicher Erkenntnis
+ALL|Weltraum
+ALS|Vergleichswort
+ALE|Englisches Bier
+AMI|Freund in Paris
+ANS|Kurz für: an das
+AUA|Kindlicher Schmerzenslaut
+AUF|Geöffnet
+AUS|Vorbei, zu Ende
+BAD|Zimmer mit Wanne
+BAR|In Münzen und Scheinen
+BAU|Fuchshöhle
+BEI|In der Nähe von
+BIS|Zeitlich begrenzendes Wort
+BUB|Junge in Süddeutschland
+BUS|Reisegefährt für Gruppen
+CIA|US-Geheimdienst
+DAS|Sächlicher Artikel
+DER|Männlicher Artikel
+DIE|Weiblicher Artikel
+DES|Genitivartikel
+DIA|Durchsichtiges Lichtbild
+DREI|Zahl der Musketiere bei Dumas
+EIN|Unbestimmter Artikel
+EKEL|Sartres Roman handelt vom Gefühl des Überdrusses
+FAN|Glühender Anhänger
+FEZ|Marokkanische Königsstadt
+FIT|In guter Form
+FLUT|Gegenteil der Ebbe
+GAR|Fertig gekocht
+GEL|Haarfestiger
+GUT|Schulnote zwei
+HOF|Bauerngut
+HUT|Kopfbedeckung mit Krempe
+IHR|Besitzanzeigendes Fürwort
+IRE|Bewohner der Grünen Insel
+IST|Gegensatz zum Soll
+KOPF|Sitz des Gehirns
+KUH|Muttertier im Stall
+LEA|Erste Frau Jakobs
+LEIB|Körper
+LEU|Dichterisch: Löwe
+LIEB|Teuer, wert
+MAL|Rechenzeichen
+MAO|Chinesischer Vorsitzender
+MAI|Wonnemonat
+MAX|Partner von Moritz
+MIR|Raumstation der Sowjetunion
+MIT|Gegenteil von ohne
+MOB|Aufgewiegelter Pöbel
+MUS|Obstbrei
+NAH|Nicht fern
+NEU|Ungebraucht
+NEIN|Ablehnendes Wort
+NIE|Zu keiner Zeit
+NOT|Sie macht erfinderisch
+NUN|Jetzt
+NUR|Lediglich
+OHR|Van Gogh verstümmelte es sich
+OMA|Großmutter, salopp
+OPA|Großvater, salopp
+ORB|Bad im Spessart
+OST|Himmelsrichtung am rechten Kartenrand
+PAAR|Zwei Zusammengehörige
+PUB|Britische Kneipe
+RAD|Eine der ältesten Erfindungen
+RAT|Kommunales Gremium
+RIO|Stadt am Zuckerhut
+ROH|Ungekocht
+ROT|Signalfarbe
+RUF|Leumund
+RUH|Über allen Gipfeln ist sie bei Goethe
+SAU|Mutterschwein
+SEE|Bodden, Maar oder Haff
+SEIN|Hamlets Alternative zum Nichtsein
+SET|Zusammengehörige Teile
+SIE|Höfliche Anrede
+SKI|Wintersportgerät
+SOG|Saugende Strömung
+SOJA|Eiweißreiche Bohne
+SUD|Kochbrühe
+TAG|Zeitspanne von 24 Stunden
+TEAM|Mannschaft
+TIC|Nervöses Zucken
+TOD|Ende des Lebens
+TOR|Narr
+TOT|Verstorben
+TUN|Handeln
+UHR|Dalí ließ sie zerfließen
+UND|Verbindendes Bindewort
+UNS|Dativ von wir
+VOM|Kurz für: von dem
+VON|Adelsprädikat
+VOR|Gegenteil von hinter
+WEG|Pfad
+WEH|Schmerz
+WER|Fragewort nach einer Person
+WIE|Fragewort nach der Art
+WAS|Fragewort nach einer Sache
+WEM|Fragewort im Dativ
+WEN|Fragewort im Akkusativ
+ZUG|Bewegung einer Schachfigur
+ZUR|Kurz für: zu der
+ENG|Schmal
+ETA|Siebter griechischer Buchstabe
+IDA|Gebirge auf Kreta
+LAB|Enzym zur Käseherstellung
+LAU|Mäßig warm
+LEO|Tierkreiszeichen Löwe auf Latein
+LIED|Schuberts Spezialität
+LUG|Trugs Partner
+NUT|Rille im Holz
+REN|Zugtier des Weihnachtsmanns
+RIA|Untergetauchtes Flusstal
+TIER|Lebewesen
+TROG|Futterbehälter
+UNO|Weltorganisation in New York
+USA|Staatenbund mit fünfzig Sternen
+UTE|Mutter der Kriemhild
+VIA|Straße der Römer
+ZEN|Buddhistische Meditationsrichtung
+ZOO|Hagenbecks Einrichtung
+ADE|Schwäbischer Abschiedsgruß
+ALP|Nachtmahr
+ANNA|Tolstois Karenina
+ASE|Nordischer Gott aus Odins Geschlecht
+ABER|Einschränkendes Bindewort
+ADAM|Erster Mensch
+AIDA|Verdis äthiopische Prinzessin
+ALLE|Sämtliche
+ALLES|Ohne Ausnahme das Ganze
+ALTE|Greisin
+ALTER|Zahl der Lebensjahre
+AMME|Frühere Kinderstillerin
+ANTON|Tschechows Vorname
+ARMEE|Streitmacht
+ARMUT|Mangel am Nötigsten
+ARSEN|Halbmetall und berüchtigtes Gift
+ARTIG|Brav
+ASEN|Nordisches Göttergeschlecht
+AUGE|Polyphem hatte nur eines
+AUTO|Erfindung von Carl Benz
+BAHN|Schienenverkehrsmittel
+BALL|Debütantinnenfest
+BAND|Musikgruppe
+BANK|Geldinstitut oder Sitzgelegenheit
+BART|Gesichtsbehaarung
+BAUM|Daphne wurde zu einem
+BEERE|Botanisch auch die Banane
+BEIN|Gehwerkzeug
+BERG|Prophet und er kommen zusammen
+BESEN|Hexenfahrzeug
+BETT|Prokrustes besaß ein grausames
+BIENE|Imme
+BIER|Gerstensaft
+BILD|Gemälde
+BLAU|Farbe der Romantiker-Blume
+BODEN|Grund
+BOOT|Kleines Wasserfahrzeug
+BRAND|Feuersbrunst
+BREI|Den verderben viele Köche
+BRIEF|Schreiben mit Anrede
+BROT|Erste Hälfte des römischen Volksvergnügens
+BUCH|Leseratten verschlingen es
+BUDE|Verkaufsstand
+BUSCH|Wilhelm, der Vater von Max und Moritz
+DACH|Hausbedeckung
+DANK|Undank ist sein Gegenteil
+DATUM|Kalenderangabe
+DAUER|Zeitspanne
+DAUMEN|Kürzester Finger
+DECK|Schiffsetage
+DEIN|Nicht mein
+DEMUT|Tugend der Bescheidenen
+DICHT|Undurchlässig
+DICK|Beleibt
+DING|Sache
+DORF|Siedlung mit wenigen Einwohnern
+DORT|Nicht hier
+DRANG|Sturms Partner in der Literatur
+DREH|Trick, Kniff
+DUFT|Wohlgeruch
+DUMM|Wenig intelligent
+DURST|Bedürfnis nach Flüssigkeit
+ECKE|Winkel im Zimmer
+EINE|Weiblicher unbestimmter Artikel
+EINS|Bestnote
+EINST|Vor langer Zeit
+EISIG|Bitterkalt
+ELLE|Altes Längenmaß der Schneider
+ELSE|Dichterin Lasker-Schüler mit Vornamen
+ELTERN|Vater und Mutter
+ENTE|Falsche Zeitungsmeldung
+ERBEN|Nutznießer des Testaments
+ERIE|Einer der Großen Seen Nordamerikas
+ERST|Nicht früher als
+ERSTE|Siegerin
+ESEL|Bileams sprechendes Reittier
+ESTER|Verbindung aus Säure und Alkohol
+ETWA|Ungefähr
+ETWAS|Ein wenig
+EULE|Attribut der Minerva
+EWIG|Ohne Ende
+EXTRA|Zusätzlich
+FALL|Sturz
+FARBE|Ocker oder Umbra
+FAUL|Arbeitsscheu
+FEIN|Zart, nicht grob
+FEIND|Gegner
+FELD|Acker
+FELL|Tierisches Haarkleid
+FERN|Weit weg
+FEST|Feier
+FETT|Schmalz oder Talg
+FEUER|Gabe des Prometheus
+FILM|Zelluloidstreifen
+FISCH|Christliches Symbol
+FLECK|Schmutzstelle
+FLUG|Reise durch die Luft
+FLUR|Diele im Haus
+FLUSS|Heraklit stieg nicht zweimal in denselben
+FORM|Gestalt
+FRAGE|Satz mit besonderem Zeichen am Ende
+FRAU|Eheliche Gefährtin
+FREI|Ungebunden
+FROSCH|Verwunschener Prinz
+FROST|Temperatur unter null
+FUSS|Unterster Teil des Beins
+GANG|Korridor
+GANS|Gustav, der Glückspilz aus Entenhausen
+GANZ|Vollständig
+GAST|Besucher
+GAUL|Schlechtes Pferd
+GEIST|Verstand oder Gespenst
+GELB|Farbe des Neides
+GELD|Es stinkt nicht, meinte Vespasian
+GERN|Mit Vergnügen
+GOLD|König Midas' Fluch
+GOTT|Himmlisches Wesen
+GRAU|Alle Theorie, so Mephisto
+GRUEN|Farbe der Hoffnung
+GRUND|Ursache
+GRUPPE|Kleine Ansammlung
+GURU|Religiöser Lehrer im Hinduismus
+HAAR|Simsons Kraftquelle
+HALB|Zu fünfzig Prozent
+HALS|Körperteil unter dem Kopf
+HALT|Stehen bleiben!
+HAND|Götz von Berlichingens eiserner Ersatz
+HANG|Abschüssiges Gelände
+HART|Nicht weich
+HASE|Dürers bekanntestes Aquarell
+HASS|Gegenteil der Liebe
+HAUS|Gebäude
+HAUT|Größtes Organ des Menschen
+HEFE|Treibmittel im Teig
+HEFT|Schulutensil
+HEIL|Unversehrt
+HEIM|Zuhause
+HEISS|Kochend, glühend
+HELL|Lichtdurchflutet
+HENNE|Eierlegerin
+HERB|Leicht bitter
+HERD|Kochstelle
+HERDE|Schafe unter einem Hirten
+HERR|Gebieter
+HERZ|Kammer und Vorhof gehören dazu
+HEU|Getrocknetes Gras
+HEUTE|An diesem Tag
+HEXE|Bewohnerin des Pfefferkuchenhauses
+HIER|An diesem Ort
+HIRN|Denkorgan
+HIRSCH|Tier des heiligen Hubertus
+HOLZ|Werkstoff des Schreiners
+HOSE|Beinkleid
+HUHN|Federvieh
+HUND|Argos, treues Tier des Odysseus
+IDEAL|Vollkommen
+IHM|Dativ von er
+IHN|Akkusativ von er
+IHNEN|Dativ der höflichen Anrede
+IMMER|Zu jeder Zeit
+INNEN|Nicht draußen
+INSEL|Elba oder Capri
+IRRE|Verrückt
+JAHR|Zeitraum eines Erdumlaufs
+JEDE|Ohne Ausnahme, weiblich
+JEDER|Ohne Ausnahme, männlich
+KAHL|Ohne Haare
+KALT|Frostig
+KAMM|Haarordner
+KAMPF|Gefecht
+KARTE|Atlasblatt
+KATER|Leiden nach der Zechtour
+KATZE|Schrödingers Versuchstier
+KIND|Spross
+KINO|Lichtspielhaus
+KLAR|Durchsichtig
+KLEIN|Von geringer Größe
+KNIE|Gelenk mit Scheibe
+KOCH|Bocuse war einer
+KOHL|Rotes oder weißes Gemüse
+KOHLE|Fossiler Brennstoff
+KORN|Klarer Schnaps
+KRAFT|Newton misst sie
+KRAUT|Heilpflanze
+KREIS|Archimedes wollte ihn nicht gestört haben
+KRONE|Insignie des Monarchen
+KRUG|Er geht zum Brunnen, bis er bricht
+KUNST|Beuys sah sie überall
+KUSS|Klimts bekanntestes Motiv
+LADEN|Kleines Geschäft
+LAHM|Gehbehindert, träge
+LAND|Staat
+LANG|Ausgedehnt
+LAST|Bürde
+LATTE|Schmales Brett
+LAUF|Büchsenrohr oder Rennen
+LAUT|Geräuschvoll
+LEBEN|Dasein
+LEBER|Prometheus verlor sie täglich
+LEER|Ohne Inhalt
+LEHRE|Ausbildung zum Gesellen
+LEHRER|Pauker
+LEISE|Kaum hörbar
+LEITER|Jakob sah sie im Traum
+LESEN|Schmökern
+LETTER|Druckbuchstabe
+LIEBE|Sie macht blind
+LINIE|Punkt in Bewegung
+LISTE|Verzeichnis
+LIST|Odysseus' Stärke
+LOCH|Öffnung
+LOHN|Arbeitsentgelt
+LUFT|Stickstoff-Sauerstoff-Gemisch
+LUST|Verlangen
+MACHT|Herrschaft
+MAGEN|Verdauungsorgan
+MAIS|Kukuruz
+MANTEL|Sankt Martin teilte ihn
+MASSE|Produkt aus Dichte und Volumen
+MASS|Bayerischer Bierkrug
+MATTE|Turnunterlage
+MAUER|Berliner Trennlinie bis 1989
+MAUS|Fledermäuse sind keine
+MEHL|Müllereiprodukt
+MEHR|Eine größere Menge
+MEIN|Besitzwort der ersten Person
+MOND|Trabant
+MORD|Schwerstes Verbrechen
+MUND|Körperöffnung mit Lippen
+MUTTER|Schraubengegenstück
+NACHT|Zeit zwischen Abend und Morgen
+NACKT|Unbekleidet
+NAME|Schall und Rauch, laut Faust
+NASE|Cyranos auffälligstes Merkmal
+NASS|Durchgeregnet
+NEBEL|Milchstraßenähnliche Himmelserscheinung
+NETT|Freundlich
+NEUN|Zahl der Musen
+NIEDER|Hinab
+NIETE|Los ohne Gewinn
+NONNE|Klosterfrau
+NULL|Zahl ohne Wert
+OBEN|In der Höhe
+ODEON|Antikes Gebäude für Musikaufführungen
+OFEN|Kachelbau in der Stube
+OFFEN|Nicht verschlossen
+OHNE|Nicht mit
+ONKEL|Tom hatte eine Hütte
+PAPA|Kosewort für den Vater
+PARK|Große Grünanlage
+PECH|Gegenteil von Glück
+PELZ|Winterfell
+PFAD|Schmaler Weg
+PFERD|Hölzernes Danaergeschenk
+PLAN|Vorhaben
+PLATZ|Umbauter freier Raum in der Stadt
+POST|Briefzusteller
+PREIS|Ware hat ihren
+PROBE|Theaterübung
+PUNKT|Satzende
+RADIO|Marconis Medium
+RASSE|Dackel oder Pudel
+RATE|Teilzahlung
+RAUM|Zeit und er gehören bei Einstein zusammen
+RECHT|Justiz
+REGEL|Die Ausnahme bestätigt sie
+REGEN|Sintflutauslöser
+REGIE|Leitung am Filmset
+REICH|Wohlhabend
+REIFE|Erwachsenenalter der Frucht
+REIHE|Zeile im Kino
+REIS|Paella-Grundlage
+REISE|Goethe unternahm eine italienische
+RENNEN|Formel-1-Veranstaltung
+RIEGE|Turnergruppe
+RIESIG|Von gewaltigem Ausmaß
+RITT|Der von Reschen ging über den Bodensee
+RUHE|Stille
+RUND|Kreisförmig
+SAAL|Großer Festraum
+SACK|Knecht Ruprechts Gepäck
+SAND|Inhalt der Eieruhr
+SANFT|Behutsam
+SATT|Nicht mehr hungrig
+SATZ|Pythagoras hinterließ einen
+SAUER|Eigenschaft mit niedrigem pH-Wert
+SCHAF|Dolly war eines
+SEGEN|Isaak gab ihn dem falschen Sohn
+SEHR|In hohem Maße
+SEIL|Bergsteigerausrüstung
+SEIT|Von da an bis jetzt
+SEITE|Buchblattfläche
+SELBST|In eigener Person
+SELTEN|Rar
+SENDER|Rundfunkanstalt
+SENKE|Mulde
+SERIE|Fernsehproduktion in Folgen
+SESSEL|Polstermöbel für einen
+SIEG|Viktoria
+SINN|Hören oder Riechen
+SITZ|Parlamentsplatz
+SOHN|Männlicher Nachkomme
+SONNE|Kopernikus rückte sie ins Zentrum
+SOFORT|Unverzüglich
+SPASS|Vergnügen
+SPIEL|Dostojewski war süchtig danach
+SPORT|Leibesertüchtigung
+SPUR|Fährte
+STAAT|Hobbes nannte ihn Leviathan
+STADT|Größere Gemeinde
+STALL|Augias ließ ihn verkommen
+STAMM|Volksgruppe oder Baumteil
+STAND|Gesellschaftliche Schicht
+STARK|Kräftig
+STERN|Wegweiser der drei Weisen
+STIER|Zeus' Tarnung bei Europa
+STILL|Lautlos
+STIMME|Wählervotum
+STOFF|Textilgewebe
+STRASSE|Weg für Autos
+STROM|Elektrische Energie
+STUFE|Treppenteil
+STUNDE|Sechzig Minuten
+STURM|Shakespeares Prospero entfesselt ihn
+SUCHE|Marcel Proust begab sich auf eine
+SUPPE|Der Kaspar aß sie nicht
+TAFEL|Wandfläche im Klassenzimmer
+TANTE|Charleys verkleidete Verwandte
+TANZ|Tarantella oder Polka
+TASSE|Teil des Kaffeeservices
+TASTE|Klavierteil
+TATEN|Werke
+TAUB|Gehörlos
+TAUFE|Christliches Sakrament
+TEICH|Kleiner See
+TEIL|Bruchstück
+TEUER|Kostspielig
+TIEF|Gebiet mit schlechtem Wetter
+TISCH|Möbel für Tafelrunden
+TITEL|Doktor oder Überschrift
+TOLL|Großartig
+TORTE|Sacher schuf eine berühmte
+TOTE|Verstorbene
+TRAUM|Freud deutete ihn
+TREU|Ergeben
+TRICK|Zauberers Kniff
+TRITT|Stufe
+TURM|Rapunzels Gefängnis
+TUTTI|Alle Orchesterinstrumente zugleich
+UNTEN|Am Boden
+UNTER|Spielkarte oder nicht über
+UNTAT|Verbrechen
+VATER|Laios für Ödipus
+VETTER|Cousin
+VIEH|Nutztiere
+VIEL|Eine Menge
+VIER|Zahl der Evangelisten
+VOGEL|Dodo oder Kiwi
+VOLK|Nation
+VOLL|Randvoll gefüllt
+WACH|Nicht schlafend
+WADE|Hintere Unterschenkelpartie
+WAGEN|Kutsche
+WALD|Hänsel und Gretel verirrten sich dort
+WALL|Schutzaufschüttung
+WAND|Zimmerbegrenzung
+WANN|Fragewort nach der Zeit
+WARE|Handelsgut
+WARM|Angenehm temperiert
+WATTE|Bauschiges Baumwollmaterial
+WATT|Einheit der Leistung
+WEICH|Nicht hart
+WEISE|Einer von dreien aus dem Morgenland
+WEISS|Farbe der Unschuld
+WEIT|Nicht nah
+WEIDE|Trauernder Baum
+WELLE|Hokusais Holzschnittmotiv
+WELT|Atlas trug sie der Sage nach
+WENIG|Nicht viel
+WENN|Falls
+WERK|Fabrik
+WERT|Preis, Bedeutung
+WESEN|Kreatur
+WESTE|Teil des Dreiteilers
+WESTEN|Richtung des Sonnenuntergangs
+WETTE|Fausts Abmachung mit Mephisto
+WETTER|Meteorologen sagen es voraus
+WILD|Ungezähmt
+WILLE|Nietzsche schrieb ihn der Macht zu
+WIND|Äolus gebot über ihn
+WOCHE|Sieben Tage
+WOHL|Zum Trinkspruch gehört es
+WOLF|Rotkäppchens Bekanntschaft
+WOLLE|Material zum Stricken
+WORT|Am Anfang war es bei Johannes
+WUNDE|Offene Verletzung
+WURM|Regenwetterfreund
+WURST|Sie hat zwei Enden
+ZAHL|Pi zum Beispiel
+ZAHM|Domestiziert
+ZAHN|Schneide- oder Backenwerkzeug
+ZART|Fein und empfindlich
+ZAUN|Tom Sawyer ließ ihn streichen
+ZEHN|Zahl der Gebote
+ZEILE|Schriftreihe
+ZEIT|Momos graue Herren stehlen sie
+ZELLE|Kleinste lebende Einheit
+ZWEI|Kleinste Primzahl
+ABEND|Zeit der Dämmerung
+ADEPT|Eingeweihter Schüler
+AGENT|James Bond zum Beispiel
+AKTIE|Börsenpapier
+AKTIV|Tatkräftig
+AMPEL|Koalition aus Rot, Gelb und Grün
+ANGST|Kierkegaard untersuchte sie
+APFEL|Zankobjekt der Eris
+ARBEIT|Kraft mal Weg
+ARIEL|Luftgeist im Sturm
+ARGOS|Antiker Hauptort der Argolis
+ARMADA|Spanische Flotte von 1588
+ARTIST|Trapezkünstler
+ASTRAL|Die Sterne betreffend
+ATTIKA|Landschaft um Athen
+BETON|Baustoff aus Zement
+BLUME|Bouquet des Weins
+BLUSE|Damenoberteil
+BUCHT|Meereseinschnitt
+DATEN|Informationen für den Computer
+DIENER|Butler
+DOSIS|Sie macht laut Paracelsus das Gift
+DRAHT|Metallfaden
+DRUCK|Pascal ist seine Einheit
+EINER|Ruderboot
+EITER|Entzündungssekret
+ENDEN|Aufhören
+ENDLOS|Ohne Schluss
+ERNTEN|Früchte einbringen
+ERREGT|Aufgewühlt
+ESSER|Teilnehmer der Mahlzeit
+ETHOS|Sittliche Gesinnung
+EIDER|Grenzfluss zwischen Schleswig und Holstein
+FERIEN|Schulfreie Zeit
+FIGUR|Statuette
+GATTE|Ehemann
+GEGEND|Landstrich
+GEGNER|Kontrahent
+GERTE|Reitstock
+GETTO|Abgesondertes Stadtviertel
+GITTER|Fenstersicherung im Gefängnis
+GREIF|Fabeltier aus Adler und Löwe
+HAUER|Bergmann
+HEBEN|Stemmen
+HEIDI|Alm-Öhis Enkelin
+HEKTOR|Troischer Held
+HELENA|Schönste Frau der Antike
+HELM|Kopfschutz
+HEIRAT|Eheschließung
+HINTEN|Am Ende der Reihe
+HITZE|Hundstagewetter
+HOTEL|Ritz oder Adlon
+HUNGER|Knut Hamsuns Roman
+INSASSE|Bewohner einer Anstalt
+INTERN|Nicht für Außenstehende
+KANNE|Teegefäß
+KASSE|Bezahlstelle
+KETTE|Fahrradantrieb
+KREUZ|Spielkartenfarbe
+KUPFER|Metall der Freiheitsstatue
+KUTTE|Mönchsgewand
+LAMPE|Aladins Fund
+LEITEN|Führen
+LINEAL|Zeichenhilfe
+LITANEI|Eintönige Aufzählung
+LOESUNG|Ergebnis eines Rätsels
+MANIE|Krankhafte Leidenschaft
+MANIER|Art und Weise
+MARINE|Kriegsflotte
+MATERIE|Stoff der Physiker
+MESSER|Macheaths Beiname trägt es
+MITTE|Zentrum
+MODELL|Verkleinerte Nachbildung
+MOTOR|Otto entwickelte ihn
+MUSIK|Kunst der Töne
+NATION|Staatsvolk
+NATUR|Rousseau wollte zu ihr zurück
+NEFFE|Tick, Trick oder Track
+NIESEN|Heuschnupfenfolge
+NIEMAND|Odysseus' Deckname
+NOTIZ|Kurze Aufzeichnung
+OBLATE|Unterlage der Lebkuchen
+OKTAVE|Acht Tonstufen
+OPFER|Bauer für den Angriff beim Schach
+ORTEN|Position bestimmen
+OTTO|Reichskanzler Bismarck mit Vornamen
+PARTIE|Schachrunde
+PERSER|Teppich oder Volk des Xerxes
+PIETA|Michelangelos Werk im Petersdom
+RENNER|Verkaufsschlager
+RETTER|Nothelfer
+RINNE|Regenabfluss
+RIEMEN|Lederband
+SAMEN|Pflanzliches Fortpflanzungsmittel
+SEHNE|Muskelverbindung am Knochen
+SEIFE|Schaumbildner
+SELEN|Halbmetall, nach dem Mond benannt
+SENIOR|Älterer Mensch
+SENSOR|Messfühler
+SESAM|Er öffnet sich auf Ali Babas Wort
+SONDE|Raumflugkörper zur Erkundung
+STEIL|Stark ansteigend
+STEIG|Gebirgspfad
+STERIL|Keimfrei
+STOLLEN|Weihnachtsgebäck aus Dresden
+STATIK|Lehre vom Gleichgewicht der Kräfte
+STREIT|Eris liebte ihn
+STRENG|Unnachsichtig
+STATION|Haltestelle
+TAIGA|Sibirischer Nadelwald
+TALER|Historische Silbermünze
+TAPETE|Wandbekleidung
+TAUSEND|Zahl der Nächte Scheherazades, plus eine
+TELLER|Diskusförmiges Geschirr
+TEMPO|Geschwindigkeit
+TERROR|Schreckensherrschaft
+TESTAT|Bescheinigung im Studium
+THEORIE|Gegensatz zur Praxis
+TIEGEL|Schmelzgefäß
+TITANIC|Schiff mit Eisberg-Schicksal
+TONIC|Gins Partner
+TOTAL|Vollständig
+TRAGIK|Unverschuldetes Verhängnis
+TRAUER|Schwarz ist ihre Farbe
+TRESEN|Theke
+TRUTHAHN|Thanksgiving-Braten
+UNRECHT|Verstoß gegen das Gesetz
+UNSINN|Nonsens
+UNTERTAN|Heinrich Manns Diederich Heßling
+URSACHE|Gegenstück zur Wirkung
+VERRAT|Judas beging ihn
+VERSTAND|Kants Vermögen der Begriffe
+WANNE|Archimedes' Ort der Erkenntnis
+WINTER|Vivaldis vierte Jahreszeit
+ZINSEN|Sparertrag
+ANTENNE|Funkempfänger
+ANTRAG|Formular beim Amt
+ANTWORT|Reaktion auf eine Frage
+ARSENAL|Waffenlager
+ATTEST|Ärztliche Bescheinigung
+AUSSEN|Nicht drinnen
+EINTRITT|Kartenpreis im Museum
+EISBERG|Sieben Achtel von ihm sind unter Wasser
+ENTSATZ|Hilfe für Belagerte
+ENTEN|Schwimmvögel
+ESTRADE|Erhöhtes Podium
+ERSATZ|Surrogat
+ERTRAG|Ernteergebnis
+INTERESSE|Anteilnahme
+INSEKT|Sechsbeiner
+KANTATE|Bachsches Vokalwerk
+LATERNE|Diogenes suchte damit Menschen
+LITERAT|Schriftsteller
+MASTER|Akademischer Grad nach dem Bachelor
+MENTOR|Telemachs Erzieher
+MISERE|Notlage
+NESTOR|Weiser Greis vor Troja
+NOTARIN|Beurkundende Juristin
+ORNAMENT|Verzierung
+ORNAT|Feierliche Amtstracht
+PASTETE|Gefüllte Teighülle
+PIANIST|Tastenkünstler
+RASTER|Punktnetz beim Druck
+RENDITE|Anlageertrag
+RESERVE|Vorrat
+RETORTE|Glasgefäß des Alchemisten
+ROSETTE|Rundes gotisches Fenster
+ROSINE|Getrocknete Weinbeere
+SENTENZ|Sinnspruch
+SERENADE|Abendständchen
+TENTAKEL|Fangarm
+TERRINE|Suppenschüssel
+TESTAMENT|Letzter Wille
+TOILETTE|Stilles Örtchen
+TRAINER|Mannschaftscoach
+TRASSE|Geplante Verkehrsführung
+GRAS|Halme auf der Weide
+ZIEGE|Amalthea nährte Zeus
+TREFFER|Erfolgreicher Schuss
+BLUT|Roter Lebenssaft
+LICHT|Goethes letzter Wunsch: mehr davon
+HERO|Leanders Geliebte
+`;
+/* Gitter: [Breite, Höhe, Buchstaben zeilenweise, Punkt = schwarzes Feld] */
+const LEVELS = [
+[15,19,"HAMSTER.LATERNEEMU.RIESE.AREALLESSING.NARZISSMIETE.ETA.I.SET.S.ARENA.AFFE.ESEKT.STILL.E.URI.RITT.F.LEDER.EPIK.RAUPE.ERIEGAS.LAUNE.ORB.W.LEA.DA.DAS.SKIUM.SEE.HAST.ENGNEBEL.KELTER.A.F.ANANAS..NATURUNS.NESSEL.HEFEGOTT.UTE.ULME.S.T.ANNA.ASE.ROTMALTA.NATTER.P.ARA.SEINE.RASENI.B.SIE.M..TOR."],
+[15,19,"OBOLUS.TEE.GAGESERENADE.STEUERTRIEST.RESONANZEGER.TERRINE.U.R.NEU.GANG.STABNOT.TROST.MIR.E.A.FEE.SET.SAARESTE.DIENER.NUNWERTHER..MAO.S.I.ETA.ADEPT.USAGAS.SONATE.DREH.LEHEN.TAL.ANNOMINE.KRUG.AUE.ROB.IRE.MESSE.ANSIGNAL...PIROL.A.LEU.GENIE.RENIDA.BEI.INNEN.EKUSS.MEDEA.RAST.O.I.UR..T..TOT"],
+[15,19,"HASS.VERS.WESTEANEKDOTE.NESTORUNTERTAN.ELTERNSO.LAUT.TALER.T..LEHM.LUPE.IRETRITT.EINE.PLANROST.FIT.LEO.S.AMT.BASEL.LEISEG.EMIR.R.GITTERIN.EBBE.TAT.ALTK.KLEE.LINEAL.R.MOOR.TANZ.LIMADORN.POST.STEIGELFE.INSEL.ANS.LEU.ARNO.OHR.EST..ALOE.AHA.ARTASTRAL.DING.LEE..AAR.EID.ENG.I..ULM.LEA.L.E.L"],
+[15,19,"THESE.HAAR.ISARROSETTE.KATHODEARENA.IST.ANGELBILD.ANTENNE.LI.Z.EIGER.ENNS.EMOOR.I.ERIE.ELFENZ.SOHN.D.WIE.STOLA.EGO.WETTES.NATUR.SKELETTES.SAND.LAST.EHREGENT.WORT.URI.NUR.EHE.TEER.KOST.KREIDE.WAS.PO.PATINA.LILIEARSENAL.TEIG.ELL.TRAN.REIS.ABT.TELL.EINST.L.ELAIE.ORT.I.OPERALL..B.T.G.H.IN"],
+[17,21,"SENAT.RIEGE.POKALTIER.HERNE.TAPETEUNRAT.MAGIE.SAITEFEZ.REIN.ERST.MIRER.GIPS.ERNTEN.K...BREI.LI.TOT.SAU.FIASKO.SKELETT.NSALUT.DREI.A.RASTUND..DIENER.TANTEN..FRONT.M.SENDERDETAIL.TRESOR..R..URSACHE.NARR.UNSEROS.HERA.AGAVE.TTOGA..G.ALLES.BEIA..DOSE.SEE.SEELEPATE.ULK.S.TELLERP.R.RE.EBENE.S.N.EGEL.DATEN.AGENDA.ESEL.UTE.OMA.E.RTREUE.FERSE.MEISE.AN.O...E.L.S.N.S"],
+[17,21,"SATTEL.GRAS.SISALALIAS.TEIL.SATIREMANTEL.GOLD.THEMAORT.LORE.E.WAAGE.AMEN.GANS.BANK.EL...ABEND.LUG.AS.AWERRA.G.MOSEL.AMT.PERLE.HUT.NOUGATTON.INSASSE.BEEREESTE.DER.EIN.B.A.I.I.SEIFE.DEMENTICREME.TEMPEL.LOHNH.RANKE.BORKE.TOD...IDA.ALE.E.KANUSESSEL.BETT.BAR.SAST.RIA.M.OSIRIS.ATOM.FEE.BRISANT.TRIER.RIGA.LOT.EH.AKT.MAL.NEON.WIEODER.I.EDAM..WALLHERO.T..ALS...L.D"],
+[17,21,"MOTOR.STARK.ARIELOSIRIS.ORION.EHRESTEIN.EITER.LINSET.GENF.LIGA.IM.T..VENE.LEGENDE.WEMHALT.NOT...OBOE.IAS..VETTER.GERSTEMETEOR.ETAGE.GERNL.ARGOS.ASE.SERIEERNST.EH.TITEL.C.TOGA.KIES.ZEN.AKT.BOTE.TIEF.SAAT.OAB.ZUR.DIE.STREITDES.REBELL.I.AMMEE.AROMA..LANG..M.REUE.INKA.U.RUDER.GEN.SAALE.SATIREHORDE.LILIE.BOE.IA..IST.REGIE.PLANRENTE.DOSE.LEIER.T.OEL.U..R.F.E.M."],
+[17,21,"SAAR.BASIS.ATTESTAUTOR.RASTER.ENTEHALM.KETTE.MARDERN.A.MAST.RIA.REIMELSTER.EIN.DIA.LI.I.EITEL..KARST.NKLAUSEL.UNO.ISAR..IDEE.STROH.SESAMHERR.LAU.ALS..SKIU.I.NEST.H.URTEILFRAU.ESTE.BLEI..B.A.NUR.IHM.THEMSEDISKRET.RIGA.GUT.ENTEN.RIEMEN.ETATL.I.EDAM.IN.ALTARFREI.RUM.KRAN.ETAIHR.SAMEN.ESTER.KNO.WEM.ROH.POL..T.NOUGAT.REGEN.AHAWESTE.EINE.K.LAUTO.T.N.E.ER.T.ART."],
+[19,25,"ODESSA.WITWE.WETTERSEKTE.SINAI.MATERIEIRLAND.ESSEN.TALENTR.ARSEN.ESSE.T.LUSTIST.OPA.LEERE.LEE.ESI.PROSA..LOCH.R.ER.TAL.TENOR..KAP.AU.ATLAS..SPERBER.ELLERETTICH.EGEL.FILTERG..ZEHE.REBE.ELFE.LORB.BALL.LEID.L.R.KSARG.OMEN.L.UFER.WO.HEISS.DIPLOM.REGIEAMME..HELL.EMS.HIRNL.ERST.R.ALS.TU.P.IAHN.UHU.KNIE.REISIGRE.WER.ARES.LOB..R.MIKADO.LETTE.HEKTOR.DUR.NETT.EIS.LAUNESELEN.SAAL.NOT.IRISA.T.EGER.ASEN.ARMEEAB.EKEL.ANTRAG.O..RL.RITT.AUGE.TAG.LUVEL.LATENT.RIESE.IRE.A.EROS.O.NO..N..I."],
+[19,25,"VIPER.HEIRAT.MEDUSAADER.GEGNER.LITERATTATEN.ROGGEN.RABATTE.EMU.O.WESER.TANTER.RIND.WEN.PAN.K..S.AST.ABER.WAS.GEISTAMI.BREI.WELS.ELBE.MOLL.MESSER.EIN.SIEBRIEF.RECHT..TUGENDO.ETAGE.H.H..HARN.ASI.TUN.MINERVA.U.UMS.TENOR.LIRA.KAPER..GAR.M.ALE.BOA.PRAGHEU...SPERBER.LEINEARBEIT.FREI.DIA.KURANEKDOTE..SEE.SPASSR..EID.LOS.INSEL..T.SILO...BANN.TRASSEAAS.MAGD.MITTE.TAT.KALT.LORBEER.PROLOGKLAR.STEIN.I.P.NULLO.MOB.IHN.ATHEN.TAURA.SACK.SEKTE.IM..TD.ETUI.ZEHN.IRLAND...S..A.U..E.M..I.U."],
+[19,25,"REFORM.RADAR.RASSELANODE.TALAR.PALETTESTREIT.BLUME.HEIRATTEE.CODE.MUT.M.FETTE.LEHRE..ETWA.ZEN.ER.LI.TITAN.ALBA.GAR.WESTEN.L.OSTERN.N.RA.ER..MORD.ATTIKA.EBENE.NIE.EBRO.LANDHEU.STAR.BOA.N..BAR..PREIS.WANNE.BRISENAH.NESSEL.D.KAIN.IOBOE.R.ERLE.FALTER.VERDI.MIT.GRANIT.ESERIE.POL.GEIST.ERBEL.ENTEN.DELTA.GRUENLA..RIEMEN.UNKE.H.KE.AGENT.LENA..LARVE.BLAU..ALS.LINDE.O.RUINE.KREIS.RE.RUNE.DAS.HAI.S.METHAN.SDES.HAFEN.JA.ZU.ROTI..KALK.OMEGA.M.ADEVIA.STADT.NEU.UNTERA.S.S...E.ANS.S..M."],
+[19,25,"STATUE.FRAGIL.MESSEPOLEN.NIESEN.MASTERARTIST.ANTIKE.STANDG.EL.OBST.ZAR.SERIEAAR.ORAKEL..OBER.O.TU.METRO.ERBSE..ARM.SEELE..BIER.LAMA.ASTIL..BIENNALE.OSLOTENOR.ALTE.NAGEL.O.ARENA.RIO..DU.ILTISM.REMBRANDT.BAD.ARTMAL.P.ES.RAD.RENNER.REDE.N.WEG.KORAN.OAGIO...RUH.DOM.TEAMNO.HEKTAR.RABATT.N.ESEL.LAHM.OMA.HERDEK.HELIUM.EDEL.ERIE.DUR.EMS.SIE.T.M.ENZO.GATTE.AMOR.MARS.ITEE.T.NAME.EVA.EINEELITE.D.ORPHEUS.GEL.AZUR..RA.R.NETT.R.AN.N.AMI.BOLERO.HOFL.ZINS.TAUBE..LAU.IM..S.S.T.SEE..AUF.T"]
+];
+const DAILY = [
+[15,19,"AURA.PAAR.WEBERTRUTHAHN.LAWINELIST.PATT.LISZTA.SEHR.RUM.G.IOSI.S.I.ARAL.GAR.GOTIK.GNU.KANTALM.MAL.ETHOS.EMUSIK.OHR.ELSE.B.KREBS..TRIESTOH.ARA.LYRIK.TUSEIN.HEU.IN.WENSUD.ANIS.EGGE.I.TOLL.STAR.EINSMELASSE.T.ERDE.A..U.ANTON.SEITSELBST..MATT.DASIE.PISA.SUEZ.L.NATUR.LIEB.ADE.E..RE.L..A.R.R"],
+[15,19,"MANIER.RESONANZOBEN.OPAL.MANIETESTAMENT.ASSELORTEN.IDEE.E..LR.ORDEN.RUH.ASE.URNE..UNRECHT..R..NUSS.OBOLUSGAST.NOAH.EDEN.ALT.ROH.ELLE.DUU.EHE.LOKI..SEEL.REISE.TEMPO.B.HIRSE.EID.IRREHALB.KALK.REGALEL..ETUI.TOTEM.ETAPPE.TAIGA.POR.MAI.BELEG.WER.MERKUR.TREUE.IZINK.MODE.N.RIO.T.A..T.R...TON"],
+[15,19,"MASSE.INTERESSEAUKTION.ITALIENSTIRN.N.TAUSENDSO.O.JEDE.MAGIE.RUHM.NULL.S.O...H.AN.E.ABSURDPARIS.BLUSE.R.OIM.STALL.SIGNALGESTE.U.WOLLE.CMIT.RATTE..A.OHESEL.C.INSASSE.NEU.IHNEN.R.ASST.ELSTER.MAGNET.GRAL.R.KALIF.RJA.SALVE.L.ETWA.THEMA.NOTAR.ESSTAR.METHAN.EISOEL.LAGER.NONNEG.S.A.O...A.Z.."],
+[15,19,"ATLANTIK.KLEISTLIEBE.RUH.ERSTETENTAKEL.RITTERERZ.PO.TEUER.URR..SEHR.LIRA.EI.ATOLL.WEN.GERNOMAN..MONET.N.EDOSE.WALD.RANG.ERST.AUF.PINSELS.ETAGE.BOOT.RASO..TERROR.OBSTA.OFEN.ORT.NOTE.HALM..GNOM.DERBASE.VAGE.ALE.N.DECK.LEO.KANTERE.KOKON.BAU.E.ASE.BOE.BUB.AXTU.HERR.LADEN.TUM.ELAN.ADER...N"],
+[15,19,"EGGE.DIEB.LEBERTRASSE.PANORAMAWATT.IBIS.SERUMALTE.NAGEL.M..PS.ERZ.SOLO.IDEE....WIEN.KATER.MUTTER.EMIR.CIA.FERIEN.A.ANKERWENIG.AMSEL...GARNO.FRIST.SILOB.I.WERT.ANANASELSTER.TOT.AST..E.HINTEN.KRETALIMES.O.KUR.LEA.NASS.KLERUS..SVENE.KIEL.MATT.E.I.BOOT.TERRORTRESOR.TAU.GAGEO.R.AN.E.N..NAH"],
+[15,19,"FEIN.ERDE.KOMETEINERLEI.MARINEENNS.LIEB.HITZE.S.TIEF.ILLER.RSTROM.EFEU.NAH.T.URAN.ANGST.EHORB.GASSE.T.DUOLEITER.S.FAGOTTANNA.BAAL.ARMEE.D.PFERD.ETUI.LEIFEL.MEHL.ENG.STATUE..AS.NORMTEUER.TAFEL..EIE.N..ROBE.AKTIERA.LEITEN.WURST.TRAINER.LIRA.ENO.UND..ZENSUR.ELITE.LAUNE.MUTULM.R.AURA...F."],
+[15,19,"EBER.SAND.PHASESERENADE.TRAUERSINN.MEIN.ILTISALT.HERDE.STOLAY.ELAN..IHM.R.T.ANIS.LINEAL..ZZU.ESSEN.L.OHM.WAND.PEDAL.REIFE.I.MARIA.RENTERIESIG.ESSE.N.LG.D.MANN.TUGEND.ZENIT..HIER.A.LYRIK.OVAL.ULME.P.E.ODER.SPIELTESTAMENT.OPA.SARIE.ASE.KLEISTINN.ANS.MAO.SIEG.AUS.ADAM.PO.RA.I.S..ALM..N.."],
+[15,19,"KORSIKA.STRASSEADE.HIRTE.ALPENDISKRET.SENTENZENTE.LIMA.DECK.R..IN.GAMS..HEU.GOLEM.S.PEST.NFEZ.RETTER.P.IO.ROKOKO.REFORM.ANNO.KRISE.RAKIR..KRAN.T.OTTERSAMOA.ABEND..RAELEND.DA.AERA.NNIL.OBOLUS.OHR..BOHNE.K.EMBLEMMINE.THOR.EBENEU.EBRO.NORNE..TSI.EINS.SET.WEH.HANG.KATHODE.A.N..A.I...RUM.N"],
+[15,19,"HESSE.TREU.FALLATTEST.EINERLEIRARITAET.TIEGELZ.EDEL.TRASSE.I.HIER.SEIT.K.REWUT..WERT.HOSE.EH.KLAR.UTE.PUBINKA.GERA.LEIERC.UNTEN.LAMPE.AHERA.NAH.T.IGLU.PILZ.D.KLAGE.TZOO.OBER.ATOLL.ASSEL..IBSEN.ASR..FLOETE.MENSATOTE.MITRA..OST.DAUMEN.LUV.ROTDES.AN.VISION.EORTEN.TON.AREALM.E.N..M...T.B."],
+[15,19,"ZITADELLE.ASTERUNIKAT.EUPHORIE.TENTAKEL.AGENT.EFEU.ARES..SETER..MOLE.AMME.EGELB..T.TRAINEROSIRIS.MAGIE.W..SEIN.PAN.STEIGLEBEN.RIND.ENGEO..F.LINEAL.D.SELF.LENZ.SONETTSI.GEIZ...GENREURANUS.STIER.E.NABE.EITER.OPUSG.EIN.LOIRE.FEE.ANS.WILLE.RE.ISUD.BAAL..WERFTAS.SENSE.SEIDE.U...IN.N.OHM.Z."],
+[15,19,"WARE.GRAS.PROBEAMEISE.MEMOIRENRENNER.TRILOGIEANTENNE.UNO.E.RN.E.T.DAME.FLUG...BESEN.RIA..IROMAN.NAIV.RATE.LANZE.N.ASCHE.FIRN.ISAR.CELLOEVA.BLUSE.H.ELFSET.OEL.GRAM..FT.HUT.TEE.FARBE.PORE.ANNO.REINSINN.UND.FEIGE.ER.EMS.EHE.NERVROT.AAR.ENTEN.EILIAS.AMI.E.TOTE.ESSEN.NIXE.PO..FEE.G.E.T..A."],
+[15,19,"ROSS.GRAF.SATANAPATHIE.ESTRADEBALI.EBER.EIFELE.BEERE.SPREE.K.KERN..BERN.LEEHAI.DIVA.A...I.IN.REMIS.DEKADEETWA.METEOR.RENR.UNTER.R.STIRN.OCKER.STATUE.SLEHEN.TOR.ERLE.ASE.NOUGAT.N.UMVERDI.R.G.WELLEA..ESSIG.FERIEN.MAL.ANANAS.R.SHAMLET.LIST.AHAASPEKT.LESEN.E.UTE.E.WER.NOTIZT.L.L.O.E..T.M."],
+[15,19,"EMPATHIE.IMPULSLORBEER.THEORIE.NOTARIN.NIESENDES.MOSEL.STADTETAT.L.KOJE.C.EL..RAD.RIA.EH.NFATAL.MORD.NETZIRONIE.LEERE.A.NOT.ARNO..ARTIG.MESSE.GAR.GAGESAMT.M..HABITATU..RAIN.OBOE..TLATENT.GRAL.LEOTURIN.WINTER.I.A.ATOM.T.TRASSENEU..OTTO.OSTEN.SEHNE.EMS.SUNDPERU.WARE.DER.E.L.F.E..N.ULM.N"],
+[15,19,"KAPITEL.MATERIEOMAN.HAUER.RUNDRENTIER.TERRINEAN.ER.V.ASIEN.NN.BRISE.P.EGER..BINSE..HAST.ABPOL..SIRENE.KURENDLOS.ARM.ERBEIN.ADEPT.URNE.IN.DUELL.STATIK..ROSS.ALT.SESAMNUR.S.NIESEN.NOANTRAG.TRAN.LOSRE.E.AGENT.JENAZ.FILTER.ZEUS.IIRAN.TRAB..WERKSAU.NEST.MIENE.SINAI.T.ZAHL.IO.N..E.E.ULM..F."],
+[15,19,"DISKRET.PALETTEESTRAGON.LINEALBARITON.PASTETEARES...HIRTE..NK.NERV.ULME.TODENG.E.ENZ..MOB.LA.EISIG.KRATER.IBIS.NEON.AERAOVAL.WERRA.S..RP.LEBER.NUT.MAIASS.UR.SAFARI.TLEA.STAAT.PIETA.EMU.HUT.BETT.EEL..HEFT.ATTESTHEKTAR.ESSE..A.R.AHN.KLEE.NAMEE.REGAL.KLAUSEL.DAS.LAST.ARENA.UTE.ERIE.S.N.N"],
+[15,19,"HEIDI.INTERESSEARSENAL.ITALIENILTIS.L.TAUSEND.K.NAME.A.MAGIETOR.SIRENE.S.O..EINST.T.MISEREINN.E.BASIS.T.IDING.KAP.RABATTEGER.LUPE.REGIEE..AUE.ERZ.TEER.RENNEN.NEST.G.KARAT.AKTIE.WEGLUNTE.DUELL.ALLIBSEN.ES.EBER.AP.T..ELSE.SPASSPO.AAR..PATINA.ESEL.BETON.K.LI.LILIE.ESSE.DUR.ODEON.E..I.UTE"],
+[15,19,"KUNST.PAKT.WADERHETORIK.RIEMENORKAN.ETWA.SITZK.TRITT.ENTE.A.OMA.CHAOS.ARTIGDARM.E.FEST.ALEIO.AUSSEN.ZEN.IL.LATEIN.TENNIS.HASE.L.ER.NETTSAU..KONSENS.H.AUSTER.ETUI.WASAS.ETAPPE.ERIKAL.PLANET.GRANAT.ZELT.LUG.EID.TSAGE.MINNE.N.RE.HARN.K.ULK.TALALS.OPAL.FAZIT.L.USA.NADEL.ETAP.S.H..B..T.REN"],
+[15,19,"HORT.GEBET.WALL.PERSER.LITANEIGALA.LOTSE.LOHNALIBI.S.ART.DESS.K.HEISS.EBENETATEN.O.SPUR....N.HERNE.REISIGSIRENE.FLORETT.ASE..GREIS.FRAUN.NABE.URAN.ALTD.TROLL.A.O.SIE.FEIN.OB.ERBSE.LA.ENZIAN.DUENEARAL.ARA.WEM..RUND.DUELL.NEFFEN.ELAN..UR.REIMEKLAT.HOF.HAITI.A.MUS.STRENG.T.P.AMI.T.AUGE.."],
+[15,19,"MUSE.MORAL.WAMSISEGRIM.MATERIELAIE.SAMEN.RANGB.FLUT.AIDA.LEEEHE.REMIS.LA..N.A.GALA.ERTRAG.ANGEL.UM.HAMLETADEL.REIHER.GNUS.R.VERRAT.HEFT.ASKET..NOTE..TRETORTE.FRONT.I.RENDITE.INNEN.JA.DICHT.KIEMENA.SO.HOHN.C.PO.STARK.SIEB.MONDMUT.OB.KRETA..EI.TENOR.ORIGAMINIE.GAUL.NEID.C..L.O.F...FEE.H"],
+[15,19,"SUMPF.REMBRANDTARIE.TOTAL.LEERLINIE.BAKU.PORED.ENG.B.ATHEN.SOHR.ODE.B.AN.WO.EVA.O.GELD.GARPIANIST.RIESIG.EL.KREUZ.ASIEN.R.SEE.RAKI.TREUUFER.WIR.SET.RE.AS.GEN.MOSEL.BAUSTER.ZINS.EHEKLEIN.WEN.INSELT.LEIB.BERG.EI.IM.FEUER.E.ENDEVOM..STATION.ER.DORSCH.OMEGA.SLENA.HIER.SENATI.D...K.F.E.S.E"],
+[15,19,"PFAD.LEER.RASSEORNAMENT.SELTENRAST.IDA.ABSURDTU.EBBE.WIE.FEEO.GNU..FIT.WENN.SO.G.HELENA.A.WELT.HERD.ANODEEID.KERN.ERNTENIN.GELB.TIBET.GDETAIL.BASE.EHEE.ALL.LAUB.ARA..CIA.LORBEER.RAHOF.VETTER.MATT.DUBIOS..GLUT.LGENIE.EIS..TOGAE..ELF.NASS.LOSIRAN.REST.TELL.SIRENE.ETWAS.ERTOT..I.L..B..M."],
+[15,19,"ARSEN.SELEN.ROMSOPRAN.PANORAMASTADT.KOMET.TAGE.SET.ISAR.WENNLOS.EHE..GNU..E.H.GRAS.PIANISTKNIE.I.PFERD.T.LEHRE.DIA.REGIEE.MAIS.NUN..ULMIM..NUSS.ASEN.US.STEPPE.HESSE.TRIO.PILZ.GETTO.ERNTEN.EKEL.ABMIENE.ASIEN.EGOINNEN.TOLL.KIELN.E.OH.NETZ.S.UNO.FRAGE.E.FELSERIE.U.TERRINE..T.Z.T.T...T.U."],
+[15,19,"PUMA.PASS.GESTEANEKDOTE.RASTERPOST.KEIM.STILLA.S.HAMLET.ELLE.NEPAL..HEER.E.KORFU.TALAR.ERZER.ESSER.MOLL.EIM.F.ANIS.SISALL..FINTE.LINEAL.AGENDA.MOOS.RESTIRN.K.IHNEN..ALP..DEGEN..ABTMASKE.LOT.GEIERES.AST.TEIL.VIAN.ARTIST.KUH.LI.ATTEST.TOTAL.NRUHE.CIA.N.GABEASE.THEMSE.EBERD.N.U.RIO..L.I."],
+[15,19,"KRAFT.BETA.BARTEINERLEI.STATUELANZE.IDEE.SEHRC.O.SELEN.EIMERH..VOR.REMIS..O.OSIRIS.RAD.BARPATE.KONGO.WIR..SULTAN.I.MALTAZEN.O.NIEMAND.NO.DATTEL.UND.WOLIEBE..LAST.SUDL..EMBLEM.EBENE.PAN.LORE.LEID.MUND.EI.NO.EDELAMT.HIRN.PORE.ISAITE.E.NABE.ASS.KARG.MOLE.NUTELEND.ZAR.RAUTE.A.Z..ULM..UNO."],
+[15,19,"LASSO.SITZ.FASSUNTERTAN.OBLATESTATION.KLAUSELTOR.GIFT.LUG.RE.N.FALTER.M.EIN..NAME.RUM.NIL.GRANIT.RHODOS..REH..TRIER.TEERAB.OZEAN.AGENDAFEHDE.KEHLE..ES.L.ELSE.E.BIENEKLIMT.TAUSEND.NR.N..NEU.OTTER.ATTIKA.RUH.ELANNARR.STALL.R.DU.NIEDER.MEDEA.LENG.R.ODE.ASSELLEE.ELLE.ESSER.F...HALS.H.ENZ."],
+[15,19,"BUMERANG.SPATENANANAS.EMPATHIESTUNDE.Y.ATTESTTESSIN.S.REIM.T.R..O.SIEG.KAP.ATOM.HERDE.A.UMKAPITEL.ALM.ALEKNIE.LEHM.ANGSTO.UNTEN..LAIE.ER.MEIN.TRESEN.ODA..NATION.STAR.LUFT.OBLATE.H.TOT.EITEL.ANTONHEER.LATEIN.ARAE..HEIL...GRUNDOSLO.A.POLO.B.ERAIN.STUFE.FELLIMMER.AMEISE.O.ETA.E.LAND.Z.B."],
+[15,19,"RENTIER.HAMSTERORIENT.SABOTAGEHELENA.ESTRAGON.M.REGENT.DA..NWIR.NEID...TOTEETAT..FEDER.ZURR.KRATER.BISON..WIESEL.LEGENDERE.SEE.WARAN.R.ARSEN.HUT..SAARURAN.TENTAKEL.ABAU.BARDE.A.LOB..MARINE.MISEREJA.DOGE.SYRIEN..KRETA.MOTOR.AUSTIL..EI.H.ENTEEIN.BASE.OHNE.BHENNE.ENNS.EULER.E.I.LEO...N.L"],
+[15,19,"GRAM.WESPE.JAHRNOMADE.TRILOGIEOBEN.IDIOM.LIEBMEIN.SALVE.LORE..S.OST.IRRE..LRIESE.TON.E.TALOH.ELBE.ZINSEN.DREI.ALS.STIMMEE.BLAU.ERLE.PUBORB.AMOR.A.BOTE.HERR.HUMMEL..NWO.U.AMME.KUTTEINDIEN..KELTER.DEIN.KALK.A.ROTD.LEDER.A.TORSOEHE.ERBE...MATTREMIS.E.HADES.A.EMS.EILE.INSEL.RAT..TAU.E.E.."],
+[15,19,"SAAL.SERIE.ESSEARMADA.UNTERTANLIEB.MENSA.BANDBEI.SONDE.HERDEE.STAAT.LAU.K.NIDEAL.ES.UNS....U.BORNEO.GERTE.BLUME.N.SENIORRIA.EINST.RATTEHOSE.FOEHN.TU.MOST.GEN.EIS.AMIN..RE.NAME.FLUTESSEN.ELSTER.T..TUNIS.LEE.ESTEWIE.ECKE..ASTERERDE.HESSE.KORNIN.SAAT.PIROL.TH.WERFT.UNO.ADEE..LA.E.REH...N"],
+[15,19,"GREIS.HERA.NERZRAHM.PETERSILIEIDEAL.LANG.EFEUEI.GAGE.TOR.EMSGOLEM.NIESEN.E...O.PAAR..BOHNEDATTEL.RAKETE.IELSE.THEMA.ERSTLEERE.I.ORT.BOEL..RUHR.RAUM..RE.TALENT.TRAUM..LASER.ES.MARIAZINS.ORNAT.SATTASTER.ANGEL.N.OUTE.INDIEN.RUHMN..ALIAS.OCHSE...ANKER.TRIO.IOTURNER.PO.ANODE.MAO.E..D..E.EL"],
+[15,19,"ELBE.MARS.MAGENBIENNALE.BOLEROBART.LOT.ARTISTEIGER.ETWAS.ETA.S.NUT.I.LEHRERMOB.MOLCH..E..IANIS.KUH.SELTENT.STEIG.WEIMAR.THOR.O.WANN.TICEINER.PASS.TEER.R.NEPAL.OBEN.E.SIGNAL.KRAN.IMLEO.TREUE.SONNEA..SEIT.HEIRAT.MATT.STIL.S.RENAREAL.EKEL.EBRO.TITEL.O.ORIENTLILIE..NAGEL..A.G.K...E.EHE..R"],
+[15,19,"OMA.KARST.ALTERVULKAN.EUPHORIEATLANTIK.UNSINNL.ESTE.TUN..OST.OSTEN.ENKEL..EEH.E.NO.ITHAKA.UND.TEMPO.RUINELEIER.ERNTE.NILE.E.ARNO.R.POST.KLAGE.SEITE..EWIE.INKA.TELLERAN.AKNE.ETUI.INADEL.ELAN.EKEL.G..LERCHE.RASENERBEN.HARN.N..A.ARENA..GAR.DOMAUA.STREIT.LUPESPUR.E.NEU.EMU.SET..M.G.R.EMS."],
+[15,19,"EMIR.MAGD.WESTESERENADE.MENTORSIEG.GANS.STADTIN.ATEM.EITER.RG.PLAN.WESEN.RA.JA.T.MILAN.ZUGMUSE.EIDER.TON.UNS.KIND..HEBELSI.WANNE.VENE.AI.PERSER.OBOLUSKLEIST..EGER.RE.ACHT.ENDEN.BARRUHE.ARIEL.VON.AB..RUBEL.GENUAU.LEITER..ERNSTM.ARNO.ELEND..H.TUNDRA.A.RIEGEPATT..DOHLE.INN.U.E..E.M...DU."],
+[15,19,"APATHIE.KANTATEMANIER.EINERLEIINTERESSE.POLEN.TOGA.ASS.ASE.SOHNE.AUE.ALTER..E.LITERAT...OBORB.DER.ROSETTET.ATOM.MELONE.ETADEL.SAAL.KLAREH.S.SEIL.ZELLEROST.ALS.BELEG..R.AKTE.PAN.REHGNOM.INSASSE..EA.MEHR.TREU.LEUURAN.EPIK.REIS.LUNTE.ARAL.BETT.B..GERN..WEBERREISE.I.LEINE.IALM.L.S.IRRE..O"],
+[15,19,"TRIEST.SOG.HASSRENTIER.MATERIEAIDA.LAGER.LEERUHU.ALM.G.KLAGEMESSE.PRADO.L.N.R.ARMEE.ORB.DA..BLAU.GERA.BADSUED.SEE.FLOETEOTTO.KINN.LAIE.LEA.WEN.ARES.NOO..PALETTE.ES.P.GRAT.RAUTE.AUFGROTTE.TROG.IRERAST.WIE.REST.RAUS.SINN.TRIER.S..MAGD.RE.G.AB.WEIT.IDA.ANODEWERRA.GOBI.AMOR.G..N.OMEN.LANG"],
+[15,19,"RARITAET.LAWINEAMEN.KRISE.EDENTESTAT.EINTRITTEITER..FEZ.TOTE.S.REDE.G.OHM.NSERENADE.ODE...E..SAUER.PERSERGLAS.ELSTER.EGOE.TEER.TOR.KIESNAH.S.WER.WOLLE.LERCHE.TEAM..TZEN.HIRTE.GEBETI..METRO.ANTIKENASE.ZART.E.EL.KREIDE.N.GRANAT.MINE.VAGE.ENTEWUT.LEID.LIRA.N.TEIL.TOD.SALDO....E.A.U.T.E.R"],
+[15,19,"MAKABER.RENDITEORAKEL.MEMOIRENRENTIER.LITERATANTENNE.IRE.EMSLA...DICK.....A..NUR.MITTE.ASTPLANET.A.ERSATZHAMSTER.MISERE.AUE.TEE.ALTE.UMS..HERING.ELBE.EIMER.SEIN.EURO.HAI.METEOR.C.RPRISMA.Z.METHANA..SAUM.SALUT.AROM.USA.ODIN.IMKRONE.SPREE.BOE.THOR.SOG.FEE.NJENA.WESER.LIST.N.H.O.T.E.F.O."],
+[15,19,"MELASSE.FORELLEITALIEN.EROSIONTAUSEND.ENTSATZT.N.BIER.A.EIS.EFEU.O.OTTO.SEE.O.HIRSCH.DUO.RKRAUT.THESE.NUNAMT.H.REMIS..ESR.ETAGE.ANS.ABTALM.KAIN.NARBE.TU.MANTEL..HELD.SKI.Z.RASTER.USTAND.LOGE.T.URU.HEINE.ETHOS.SPOL.VATER..RASTP..HAITI.ELITE.EGGE.VENUS.KURS.AURA.RENTE.RIA.STAB...OEL.NEU"],
+[15,19,"MELASSE.LIBELLEODIN.TIBER.REISPEGASUS.NARZISSELAN.F.KANU.ETAD..ARENA..BAR.Y.HASE.ARBEIT...WAS.GATTE.NORNEEICHE.TEIG.MAINI.HENNE.NIE.ULKTIER.ART.TRAB.L.L.ROH.AUTOR.DABIS.R..TRESOR.VLATENT.ZAR.MODEUSA.ARSEN.LAMA.M.AKTIE.URI.AUEENTE.EINS.MONET.E.TASTE.WEM.RAWORT.TERRASSE.G.N.E...V.L.K..E"],
+[15,19,"ZEUS.MASS.SEGELORNAMENT.MARINEOBST.LORE.MOTTE.S.Z.ODER.ESTERDES.GNEIS.NIE.EO.IDEE.TAT.ORT.STEIN...TRAN.ASEIGER.FAZIT.WUT.B.LESEN.OESE.IREBE.ERIE.MEISEETA.TESSIN.ISARI.SAALE.MANTEL.MUEHLE.SERIE.OB.ELLE.FARBE.AMIAB.ERBEN.ERNTENLEA..RIFF.E.H.SALL.KONTUR.HEFER.LAUT..SIRENE.M.E.R...SO.U.E."],
+[15,19,"TRAKTAT.FASSADERADIO.ADER.URALABEND.TESTAMENTGELD.WERT.RANKEI...REN..BETA.RKAKTUS.TALAR.IN.LORBEER.ALARM.FERIEN.EMU..OPAR.ALL.DUO.DEMUTANNO.DUENE.BALLG..GRAF.E.MENSAETUI.STATION..N.ARES..R.KLEISTAUS.T.PIROL.MAI.FATAL.EIN.KALKRECHT.ALLE.EGO.U.HEISS.K.THEMAFRESKO.PEDAL.EH.E.E.G.O.AUE..A"],
+[15,19,"TALISMAN.BARRENOMAN.ASEN.LIEBETENTAKEL.DIENERENGE.A.KREBS.NOM..ROBBE.MIETE..SENDER.AU..A..WAS.ERIE.TELLERALTAR.EID.LEEREGURU.AFFE.STROHETAT.D.EKLAT.S.N.DOGE.LA.SERIE.HEROLD.DAS.HOFWO..N.UFER.VENEAST.DAME.MAUT.ULEISE.MINE.LOT.D.TOLL.NIE.KRAN.FAN.ERDE.HAITIRENNEN..T.ENKEL.Z.ERZ..E.U..N."],
+[15,19,"ANTWORT.TRAINERREUE.URNE.KRETATORNADO.LITERATINN.REGAL.I.V.TG.ISAR.LEHEN.RE.BEIL.EBRO.AHA.HART.DIA.RABATTAU.ZEIT.OTTER.OAMT.BEERE.L.FITR..TELL.SPATEN..SEINE.MEISE.DUWANNE.SI.E.REIN.AKT.MIT.TURNERALLES.ETWA.ANNALEA.ERBE..ASS.TP.VASE..MARS....REISIG.ARSENALTU.DES.RUNE.AUA.H.ALE..TON.HEU"],
+[15,19,"RASSE.AKNE.IBISAUKTION.ESTRADESTEIN.NASS.EDENTOLL.PARTIE..ESE.ELSE.T.GRAB.OROT.PREIS.ILLER.STEIL.SPIEGEL.LI..NEKTAR.EILEAROMA.R.GAS..EITIBET.E.ANTON.TESEL.KULT.RAUPEI.NOTIZ..NESTORNO.NUN.KRONE.K..PFERD.RANG.RADHAI.N.MANN.AHLEALLEE.ANKER.O.LI.THRON.E.EINSTTEER.EIS.ENDE.AIRRE.LEO.H.A..."],
+[15,19,"FULDA.KATHARSISORIENT.TOILETTEEINST.HOTEL.IHNH.D.WEIMAR.GRATNIE.OHR.L.SENKE.N.KRETA.BUG.ANSTAAT.E.HADES.ZERST...MAL.NUR.EISEN.BANK.DEIN.GERA.ARGOS.ZOOGEL.MORD.NOT..UA..VETTER.GRIEGLIMA.T.RUH.ANNAODYSSEE.B.PUNKTPATE.R.SESAM.L.P.H...SELEN.WAS.NOTARIN.G.JAVALESEN.ESSER.LEU.U.ES.BEIN..L.M"],
+[15,19,"RUSS.DRAMA.SILOATTIKA.KARDINALTEIG.METRO.ETUIE.ENDEN.IMAGE.V.FRAU.KANAL.R.ELI.LOGE.E.OBER.ARM..ALP.REISIGUNIKAT.ARA.ESTEF.MASTER.SONETT.LINIE.KASSE..TSEKTE.BASEL.MAOEH.ENGE.S.OPAL.EMS..OSTEN.LUPEL.TANTE.L.KATEREVA.EINE.RAT.NO.ETHIK.BRONZE.SGRUEN.GEIST.SKIADER.WERFT.AS.OSI.Z..N.F...E.N"],
+[15,19,"STRASSE.DEBAKELIRONIE.PANORAMANESSEL.O.GRANITAUS..TRESEN.ORTI...HEUTE.EIN.E.IRLAND.EROS...GREIS.ERLE.LAND.RITTER.ETWAS.EHEFE.U...TEMPELA..RARITAET.ELFMIKADO.HART.K.IS.UTE.DER.ENTENTAL.REIM.IRE.S.ENTE.BESEN.PESTRA.PERLE.TRAUER.N.OBOE.TROLL.ATASSE..HEIL.EMUUSA.NOT.IGLU.UMN.U.E.U.LEER.T."],
+[15,19,"REMBRANDT.ZEBRAOBOLUS.RARITAETSERUM.ZUG.TANNEERST.TIC.MAGD.MT.E.BANK.ODE...TU.KUSS.BOE.UNSELSASS.BERLIN.P.MESSER.S.LOTSEMENSA.EBENE.AARY.DER.URNE.STABTEE.DREI.URI.REHIRN.A.SONATE.RO..EMBLEM.STIL.STATUE..ARSENAL.AKTE.GENIE.ETAMUT.HORN.A.BREIOB.ALPAKA.LILIELEE.EULE.RASEN.E.L..S.L..B.I.."],
+[15,19,"HAMLET.EUPHORIEIDEAL.KINO.FARNTESTAMENT.LEBENZ.SENAT.EBENE.SEGER.STAR.I.....E.NOTE.THEORIEMISERE.HAAR.AHNAST.IRLAND.RUNDSTEIG.IN.EDAM.LT.URAL.DOSIS.NO.TERMIN.B.ETHOSPARTIE.LORBEER.AN.U.DIELE.RINDSTAMM.RAUTE.DERSET.EVA.SORGE.E..HERING.RIA.OH.NELKE.ANTENNE.ZENSUR.SIE.GAST.U.ER...L...HEU"],
+[15,19,"AMSEL.SEKT.EHRESOPRAN.RARITAETSTAND.SILO.ALBA.OSTEN.EILE.SETARSENAL.FLUG.L.E..N.DIA..ROLLEROM.WELS.BOTE.SADAM.LITER.IBIS.IRIS.E.MASKE.EANANAS.RUNE.RENP.TEICH..DIE.I.RUH.THESE.FISCHI.O.EIFEL.ESCHELAND.LEISE..HEU.R.ELF.TEXT.A.TSTOLA.RE.TUSCHEU.BLUSE.UR.AHA.EISEN.BASALT.U.Z.T.E.E.A..T.T."],
+[15,19,"AMME.FLORA.BUCHNUANCE.KASTANIENEID.TUTTI.URANOHNE.T.ATEM.E.N.L.NO..VENE.C.EREH.HASE..LAHM.A.ANMUT.TRAKTATBALI.AAS.IST.LAERBEN.D.WESER.L.M.DORT.ASE.AMITAPETE.HAI.IBISODER.FLAGGE.ARMTAL.LOIRE.MIT.AA.Z.ERST.HINTENLI.ZIMT.KURS.I..KLEE.ELAN.ELLEWO.URI.ENG.LEERANIS.RENNER.H.ILEO..E.AERA.M.E"],
+[15,19,"ASKET.AMME.BASERELIEF.EINERLEIMIENE.FIRN.AMENANIS.PAN.SAU.L.D.STALL...STIERALT.LATERNE.M.E.E.ASTER.UNIKATKEIL.ORTEN.BETTERNTEN.R..HIRTELEDER.WALLIS.ERT.IRIS.GIER.ES.EHE.EIS.ROSETTERAND.GALA.CIA.I.R.ERNTE.AHN.ANETAT.ATHEN.ERDER.MAHLER.ADRIA.N.SIE.LEINE.EMSS.ELFE.R.ARES.ET.L.T....S..E.E"],
+[15,19,"PSALM.GELB.DARMAURA.PETERSILIEREIHE.NASE.EPOSODEM.URTEIL.E.SD.L.ALE.N.ERNTEIM.ARM...WIE.UREISIG.ILLUSION..K.DOGMA.TESSINFASAN.MUS..ELSEIDA..NESTOR.O.BLORBEER.ADEL.RET.GANS.FREI.GELES.UNTER.OFFEN.RUF.S.HARN.ARNO.LOB.REUE.ESTER.TREUE..TAUSENDSAMT.MUTTER...EIN.ODIN.EROSIONE..NUSS.RA.O.H."],
+[15,19,"ARAL.MOTIV.GENFGENESIS.LITANEIINKA.NIETE.REUEODE.WER.IHR.R.B.IRRE.I.S..EGGE.T.ERBSE.SENIORGERSTE.SPARGEL.N.ETHIK.ELBE.EHOST.E.LARVE.AMIMATERIE.SENAT.E.LEU.HEFE..KLARBARREN.ARSENAL.UM.ODEON.TRESORBAR.ENZ.LOS..EI.NULL.E.ALTAR.N.DIA.TAIGA.LOHNWENN.ENDE.ALLEE.REGEL.ERZ.ELF......L.E.U.SET."],
+[15,19,"EMPATHIE.RASSELTURNIER.PALETTEUSA.BREI.HEIRATI.DIEB.DOM.NETT.MOST.TOR.GEN.ESI.T.BALKON.GARALL.LAU.AZUR.M.TAIFUN.UNO.EKELUNSINN.F.N.LAIER.TAG.WEG.HIRSENIESEN.R.DIENER.D.K.OB.HARFE.ETATORT.BERN.V..R.I.HELIUM.WANNO.EGO.OST.LILIEL.FEDER.EGEL.ESLA.RODEO.REDE.T.LINSE.PAAR.MAO.T...N.AUF..U.R"],
+[15,19,"PATE.RAKI.MARIAADRIA.LAST.SUNDNEON.LIRA.GESTEORGEL.AAR.INSELR...OBST.RE..R.ALPAKA..WERTHERMAI.INDIEN.OESEAURA.KERN.FRIST.NORM.SONDE.LEOKELTER.N.RIA..RA..IM.TITAN.AMTTORSO.HEIM.ARIEHAITI.E.BARREN.ASE.RAMPE.ESSERREGIE.SIRENE.R.S.ERNTEN.INN.V.IN.R.R.SAGE.ZARSERENADE.ERLE.O.U...B.L.R..N.H"],
+[15,19,"TUBA.LUST.BORKEANEKDOTE.MODELLDORN.HELL.HEGELE.GERN.BAHN.IRELA..I.IST.EFEU..MALTA.TEE.R.SOROSETTE.INNEN.MARIE.ELEND.VASET.EREMIT.EGER.NEINER.TAL.ELBE..R..OMEGA.N.EISTRASSE.EIDER.DAOEL.IHM.EISEN.AR.PROLOG.LINEALSTEIN.D.TESTAT.OHNE.SESAM.EPOS.O.SEE.PUMA.EMUDREI.HEU.ARAL.EU..G.R.R..A...Z"],
+[15,19,"SALBEI.EINTRITTABER.NARR.RADARATTEST.SABOTAGEL.TIER.ANIS...SEHE.LIST.ETAPPE.A.WEG.ZUR.SEINTRAINER.N.HERR.UNKE..ERIKA.LABP.T.RADIO.MIETEFEIN.TENNIS...EE.VOLL.D.STEUERRA.MAAS.KLEIN.E.KLAUSEL.ARTIG.STADT.NORM.EKELOESE.PISA.KLAGEN.T.ZOO.DUR.TEEAB.WERRA.ROH.N.TALENT.HAIN.ADEEDAM.O.A..E.S.L"],
+[15,19,"REMBRANDT.BASISOBOLUS.ORNAMENTSERUM.OMA.RILKEERST.SPINAT.BAUT.E.WIEN.N.ES.ETU.METRO.NATTERERSATZ..LAMA.I..NEST.SKI.ETAGEWESTEN.OMEN.GELU.S.RIEMEN.ZARTTIER.E.ESEL.V.E.KLIMT.T.ROBE.RPO.VIER.EGGE.ANUNTAT..TRIER.R.MEHL.SOHLE.LIEDA.REH.BOE.MINNE.SO.ABER.BONSAIRENTIER.DAS.E.C.E...I..ART.L.H"],
+[15,19,"ESSE.TASSE.BASESATIRE.TENTAKELELAN.MAINZ.STILLORE.PULS.ZEILE.M.R.OSLO.ALE..ZELLE.T.RUH..URA..EITER.FLOETEREMIS.RATE.FREIEGO.ES.NORDEN.SWESEN.AKT.ENTE.IRAN.KLEE.L.EIDT.IDEAL.M.TONNES.KEPLER.TAT.ELC..NOT.IHR.TORFHOF.S.STOIKER.I.DIA.KUTTE.RAINTERRINE.ERZ.K..AMME.IDOL.AREALU.AS.E.H..R.L.I"],
+[15,19,"MUSE.ZWERG.RIGAANTIKE.KARDINALGRAS.DELTA.ESSEDER.GERA.LIMES..C.GERSTE.SELENAHORN.T.PLAN..ESTREIT.BIER.AKTS.DIE.RAKI.KULT.DES.WER.BRISE.FAN.HEIDE.UNTENAU.MORSE.OBOE.URETORTE.FEE.ROTBRAND..GALLE.P.E.LEERE.U..MAAS.FIT.HUHN.WILLEAUS.POLO.ZART.NULME.NESSEL.AASADAM.E.EIN.ERBE.ANS....E..R.T."],
+[15,19,"IDEE.PFAU.AROMAHAMSTER.NOTARINNUSS.LAUS.LUNTE.M.EWIG..PAPA.KWEIN.KIES.SET.DUND.BALSAM...WOR.OMAN.STIMME.TMILAN.BETT.URNE.M.TALAR.RASSE.HAGEL.C.HABITATEGER.EHRE..K.PORELIKT.AUGE.WENN..E.WETTE.BALIELF.KAP.EISIG.C..REISIG.ZOBEL.STEIN.GAS.GENUAAUS.OBOLUS.R.C.UNKE.ANANAS.UHRM.O..RE.DUO..S."],
+[15,19,"PATHOS.TERRASSEFRAU.OPER.ASTERLAUF.LIEB.STIRNU.B.POL.SET.MUTGREIS.ZWEI.AMME.I.LAU.E.NASE.NSTEIL.MISERE...AU.AMEISE.ONKELFASS.HEER.M.ADEALP.REN.ITALIENR.USA.EGER.ANNAIRRTUM.A.AAS....E.ATOLL.URTEILMISTEL.OMEN.GNUEFEU.L.P.ROBE.PDEGEN.OPA..ALTEU.E.OMA.GAMS.E.SENAT.SEIL.IRISA...E.EROS.S.G."],
+[15,19,"KASTE.HALT.WANNAUTO.PETERSILIESEIDE.BLEI.EBERT.M..LEA.ERSATZARM.GANS.SEE.E.NIEDER..STILL..IO.RIVALE.F.ENGE.HASE.UNTERTAN.SAMT.ECKE.OTTOLYRA.ATHEN.HEIMORT.GRAS.NO..O.SI.WEIT.NIEMAND.EBENE.FOSSIL.OANIS.LAUT.ENTENN.WEM.GRAT.E.LATRAN.HEIRAT.LEUI.K.VENE.LADEN.K..DORT.LEGENDEE..UNO...R.RA.H"],
+[15,19,"SERENADE.PERSERTIEGEL.TOILETTEINSEKT.H.LINEALL.ORT.LISZT.I.IL.N.A.AKT.ERNTE.BARREN.EL.E..FKANU.IGLU.LIED.ENZIAN..EROSIONIN.NATTER.HESSEL.TERROR.AN.BIS.JA..INDUS.FESTSELBST.ELSTER.OODE.UTE.M.EIGERHERNE.BREMEN.B.N..ODER..O.DREI.UHR.MODELL.ORBURANUS.IRLAND.SHAUER.WAS.MOEWEUNS.I.O.T.A.O.N"],
+[15,19,"FLUR.REGAL.FELSLITERAT.LITANEIOBEN.SALAMANDERRE.TOT.IRAN.E.EALTER.ALM.G.NUN.LA.GOBI.BOA..EWESTE.TEER.ROT.U.TELL..NAMIBIATREU.IHNEN.ELCH.E.EIS.ERDE.A.AHIER.TEIG.BETA.OHR.HEIDI.RIESEHESSE.N.EROS.ESN.TUNNEL.I.EINS.RENNER.STAND.EZU.DES.GOTT.IHNIHM..SEIN.OBOE.NEU.REGEN.MUMIEN.S..LORE..S.L."],
+[15,19,"FERN.MARS.KARSTLIAISON.TURNIERUNKE.ESTE.IKONEREIM.W.ERBSE.TU.R.A.ETUI.ERBE.ELEND.HELL..INNFELD.WER..LANZEEIS.AAS.SPASS.OU.TELLER.OSTERN.NEBEL.ILLER.I.PORE.IST.ORAKELER.N.SATZ..LOGEIMKER.LEISE.REHN.R.AHORN.LEA.R.VAKUUM.K.LINIEMETAPHER.WEN.R..SELEN.AUA.STAB.URI..LINDE.UNO.V.F..INSEL.N.A"],
+[15,19,"TRAKTAT.KOMPASSAERA.TOLL.ALLEELIAISON.INSASSEIM.ROM..MATT.A.S.VOR.BETT.ZIMTMAI.GLAS.UM.K.OANODE.STAR.ROSTNIL..KERN.TINTE.SILO.LAMA.TEAM..NASS.GUNST.N.AGENT.GOTT.ENDE.R.DEGEN.WARE.ITAT.NUR.NOT.ARTAURA.TATORT.P.EL.ORB..ANTIKE.LALGE.NEUN.KALT.RE.ARAL.ELAN.OB.E.LASSO.E.NERO.R..TEE..U.ELFE"],
+[15,19,"SPERBER.KAPITELTRIO.KANAL.NERORENTIER.LESSINGEIS.KLIMT..ALTEIST.O.T..WAS.E.T..UNRAT.UNSINN.MOLE.E.ENTEN.UWERK.STUNDE.GARIHN.SI.EDEN.W..TRAB.RABE.NIEREW.MISERE.VERRATEDEL.NELKE.I.DA.INDIEN.ANGST.POST.D.ALTER.ALP.K.SOG.OH.AKTIEARIEL.GROTTE.S.REST.CREDO.TOTEETA.RIA.ELITE.IS.R.AAS..L.EL.D"],
+[15,19,"ZITADELLE.ORTENURANUS.EUPHORIERAUTE.LIRA.HANF.N.ENG.DORF.I.F..GNEIS..IRONIEAMEN.PAN.SAMEN.NABE.SAAR.GERTENIE...TRESEN.EIASTRAL.RIA..ART...OMAN.SAVANNESPATEN.HELIUM.LTON.IGLU..SAUM.ILTIS..TABU.TALLORBEER.DAME.S.L.AS.REGEL.PASS.EGEL.BARITON.TAN.NAGEL..ESTERADE.MELASSE.O.OREH.ALL.O.R.N.M"],
+[15,19,"STAB.PRAG.SATANKORALLE.ESTRADEIRIS.AMOR.AMPEL.SEE.GITTER.E.KPOL.LISTE.KATZEA..VIA.O...LEO.PALETTE.FELL.OBRHONE.ITALIEN.OINTERN.ELFE.IDAK..D.OBST.DREI.ARTIST.TEE.ADEL.AUGE.MARS.REBELUG.SAAT.EMIR.TOMEGA.R.FLUT..TR.N.MEISE.TAUBEERDE.RATE.TENOR.E.NUN.R.GETTO.WILD.T.ODER.ETA.SIE.E.MAL..R.B"],
+[15,19,"PERU.KRAFT.KALKAGENDA.KROKODILROST.SATAN.BETAT.TASTE.U.TALARIM.TEER..POL.N.EID.G.A.RENTIER.LASER.REIN.RIOBANAL.SEINE.R.MINKA.REIF..ETWAW..TRASSE.GRUENAHA.ESSE.KLIMT.K.LUNTE.REUE.T..MANTEL.ART.WEGMARDER.TUN.NARRALM...DOM.LOB.AG..SALUT.LATEINDATEN.RAKETE..A.LEINE.LAUT.WUT.TENOR..P.E.O.E"],
+[15,19,"OVAL.ALIAS.MOOSFILIGRAN.ETAPPEFETT.TUTTI.SAATEL.ELITE.TAT.L.N.PRAG.RIEMEN...TRAB.GEN.TROLLWEIT.POSSE..AUEARM.LOTSE.SAHNETREUE.TELLER.G.TALENT...INGWERES.BAR.LASSO..A.SEE.ASE.TENNISKEIL.GATTE..OSTA.N.SITTE.KARTEMASS.KIEL.UND.RMITTE.R.LETTER..D.EIMER..TONICPATINA.ANDEN.T....LEO.D.U...T."],
+[15,19,"OFEN.DORT.MESSEPANORAMA.SATTELADER.TAUB.TARIF.ERNST.POST.ODEENGE.EBENE.EHE.G.I.ALL.BIER...OZEAN.ATOLL.ZUG.I.SATURN.SEIFEHELENA.I.LEITENALE.ANGEL..NARRR.ELSTER.LIED.ENERO.EI.LEHRER..BETA.STEIN.LOSAB.STATION.ALGEMETEOR.T.ERREGTP.R.MORAL.UM.E.EDEL.MINE.HEINELAU.PAN.EIMER.L.S..O.D.R...E.F"],
+[15,19,"MAKABER.WERTHERARAL.NEBEL.OASERESPEKT.RETTICHAST.VETO.NIE.H.T.A.ALE.ODE.OELHAND..RAD.GAR.EORIENT.SERENADENIETE.SISAL.KUR.E.AU.PEST.REBEBLEI.SONATE.LI.U.ILLER..ERZ.OHGAS.EITER.LINSE.HEBEN.HELENA.UANNO.EBENE.NIL.U..JA.O.TOT.VOMROBE.MOLE.UR.RAARA.AUTO.TRAUER.BRAUT.KLEIST.I..T.F..I.ENTE.A"],
+[15,19,"MAIS.KLEE.SAALEAUSTER.SCHILLEROTTO.ASCHE.LIEB.O.LOT.HORT.B.SGRAL.EHE.DEVISER.LEHRE.HEXE.A.ARENA.IRE.TROLLTU..MOSAIK.REDE.NULL.SILO.ALOEFERIEN.N.MIT..RU.ASTER.WEM.BOELINZ.LUG.TALER.D..T.KIES.GEIGEASE.WENN.GEGNER.ESTE.EULE.E.LIELSASS.A.RAND.E.TESTAT.ZANDER.PERSER.WO.SERIE.N.ENG..O....O."],
+[15,19,"AHLE.ZART.WARANBIENNALE.DEKADESEIT.HELM.STIERURTEIL.I.WEIN.OR.ENG.MELONE...DER.LAUF.T..TIC.D.WURM.FASSADEHASE.EISEN.KIELAMEN.NEID.EIFELR.RIGA.SEHR.U.OFEIGE.ZAR.RANG.EHE.GAUL.WEH.RA.R.HERR.PEGASUSHELENA.MAST.ANSE.EID.WATT.BUDELAHM.PASTETE..LDUR.KURS.NOTIZ..FEZ.LEER.TADEL..R..S....E.AN."],
+[15,19,"ETWAS.GELD.WELSSUED.PETERSILIETRIER.RABE.ESTEEMS.O.STEIG.TALR.EKLAT.R.EBENE...ALLES.NIERE.MANTEL.ETAGE.IMALOE.EIN.HERD.USTARK.RAT..EINST.H.APATHIE.NIEEH.PLAN.E.SAGE.RELIKT.IMMER.SI.BIS.ENNS.LEDERSESAM.ATEM.ARNOENZ.ELSE.EILE.NN.TOD.ERST..HAIDA.DUO.NARBE.REE.WESPE.NOUGAT.R..MAAS.D.SO..."],
+[15,19,"KUSS.MOSEL.TANZANTIKE.TRILOGIEKORN.SAALE.TELLT.ENNS.REBE.N.LURI.OEL...LATTESATAN.AUSSEN.H..U.KNAUF.INGWERSPATEN.E.ODE.M.YETI.KORFU.LISTM.LESEN.AXT.BEIBOA.ORKAN.EIS.BIHNEN.EL.SIRENEORT.NULL.PLANETS.IDEE.EMU.N.K.ECKE.B.EURO.ORB.H.POET.S.SAMOASOLO.LATENT.ALSKRETA.BAU.E.NOTI.A.S.ULM.N..G."],
+[15,19,"SAITE.BAAL.MODEARBEIT.KROKODILBASIS.STAB.TIEFO.ELITE.L.MINNETON.GANS.LUV.E.AB...USEDOM.ARMGEIER.EROSION.IERTRAG.ES.ERSTE..ANTENNE..I.INKELTER.A.FLOETEARIE.TOD.RINNE.SIE.GENESIS.ELFSENKE.K.ESTER.AE..UNRECHT.IGLU.RITUAL.R.ASIENSULTAN...ERBEN.AHLE.K.HIRSE.AUTEE.JEDE.BERN.NZ.R.A..U.ENG..D"],
+[15,19,"EHRGEIZ.HAMSTERLEIER.ASEN.TOGASEELE.HART.ARESARM.MENTOR.A.RES.EWIG.Z.ALTE.NSONATE..EGO.IO..B.L.LEHM.TINTEDELLE.NAIV.NETTURI.NATUR.STROHO.MAGNET.KIEL.I.LATEIN.GENRE.KNO.T.S.TITANIC.ERBEN.TUTTI..OHFELS.TANTE.AMMEF.ATLAS.E.UNIONEMU.INTERESSE.N.I.INNEN.LA.NIETRASSE.DES.WEN.U.UTE..EHE.O.N."],
+[15,19,"PAKT.KLAGE.HERZILLUSION.STATUEGIER.ERNST.BANNMAIN.LEA.ELITE.ESSIG...BROT...N.TERRINE.KARATTU.RAUB.SEITE.O.NO.MISTEL..GENWORT.NEON.KLEINI.TALENT.NUANCETREUE..AHORN.H.WEN.HAMLET.DIEBEI.AERA.BAD.R.O.SPINAT.EROSIONHERD..TON.RASENE.OASE.H.GNU.S.LOB.TURNER.ESELLEE.ALOE.AURA.E.L..REH..F..U.U"],
+[15,19,"THEMA.OZON.KANTRESERVE.PARODIEERSTE.SAAT.HEERFOEHN.EL.TOLL.RF..AAS.LIEBE.POELAN.P.EBRO.VORROM.LIMES.EPIK..HELENA.EH.ISARINN.TATEN.ZEILEN..OTTER.AUTO.GSPREE.ROH.RANKEARAL.SISAL...ANSET.STEIN.PAPSTSIEB.A.OFFEN.S.ES.ORDEN.RITTER..HAITI.MANIE.EDIA.L.GRAU.KAINIHR.KREIS.WEM.TENZ.E.RAT.O...E"],
+[15,19,"GAST.DELTA.SEITEUPHORIE.STUNDELAIE.ANODE.EDENB.NORNE.O.OZEAN.GAR.GRANAT..LIARTIG.L.ALTAR.SLA.ELBE.UTOPIE.OST.ARIE.E.REISE.HOSE.NARZISS..VOM.MANN.ALIBIGERSTE.SAAR.GEN.N.KANU.NETZ.R.AUS.N.HAAR.EGGEASKET.URSACHE.LS.EGEL.O..HEGEL.ALE.ARMADA.NIEADER.SAAL.OBEN.RAT.ASS.MISERE.AMT.NOT..O.I.R."],
+[15,19,"PROSA.GERA.NABEFORELLE.ARSENALAMPEL.BLUT.PISAU.H..KEIM.FASAN.RETORTE.WAL.L.REUE.O.BEIL.ETAUNSINN.ERNTEN.LH..LEER.STERN.GMAL.T.INTERESSE.NEST.VIER.M.T.POST.MAX..VIPERIDEAL.LEIB.TRIORENDITE.MAI.ALMA..TEE.AKKORD.ATOR.DU.LEU.HORN.ZUG.EMIR.SO.E.MOB.GRAB.VENTILUNION.RIA.HEINES.N.U.S.S.R.C.A"],
+[15,19,"PUMA.PAPA.ILIASALARM.REMBRANDTAKTE.HALM.RUDERR.ENTE.ZEIT.IRE.TRAUER..MUSE.IMAI.TROJA.MONETAGENT.BAUM.N.H.C..EINE.SUMATRAHERB.I.AST.TEERT.OESE.LETTER.M.ELLE.EINER.RIANIL.GALA.RAKI.DADE.ERBSE.GENUARE.KNIE.LEITEN.BREI.E.NACKT.SOE.WER.ZINK.EMIR.LIMES.E.ER.INNWAGEN.ERZ..ANNA.B.N..HEU...E.T"],
+[15,19,"WEBER.WERT.WIENABER.PETERSILIELEINE.SAGE.EINS.N.T.ATTEST.ASSLEGENDE.NO.ESTEE.O.ER.STROM..LEINTRITT..DIEB.R.DIVA.UNTERTANEDEN..TRAUM.USA.ALTAR.MIR.VIEHUM.EROS.VITA.L.FEZ.EBER.NEST..E.ARSENAL.LEHENREUE..DUELL.EMU.KNIE.EBBE.ROSSEL.HIER.EIMER.SLATENT.ANS.SIE.STAR.WAS.ELTERNE.G..ABT..I..Z."],
+[15,19,"KONSENS.DISKRETAPATHIE.INTRIGENARR.EILE.AUTORALBA.STIL.AMT.RL.ESSE.SEKTE.PO...SENAT.R..GARESSEN.METAPHER.WUT.KAP.RUF.SKIIMAGE.ELITE.TALGABE.FLUT.IRE.T.T.IDA.STOLA.EIPRAG.ROT.B.HASSLATERNE.TEAM.E.A.O.A.SPORT.ULKNIL.DUELL.TOT.R.KLEIN.ALLE.OMAWO.KORAN.AS.PANENTE.AUE.STEIN.RE.L.TAT.T.REN."],
+[15,19,"ABER.ARMEE.HALSLIBELLE.LITERATBERN.MILAN.LIMAANODE.FAN.ADEPT.N.INNEN.UR.LEUMATTE..GENIE..EEL.ERDE.STEUER.SET.GERSTE.LIEBS.HEISS.ERREGT.EBENE.TORTE.ETARAST.FEE.A.DREH.SEELE.SONNE.RASI.NORDEN.ULM..ASS.GNU.KANTATEV.ADE.OBEN.ARALAKNE...ALTE.MUTN.FRAGIL.R.ROBENUT.MEHL.AZUR.RE...INN..G.H..N"],
+[15,19,"KUSS.WEIHE.BANDINTERESSE.SAMOAERIE.STALL.NORMWAL.BEERE.BARDE.T.HERR.NULL.E...BAR..KANU.UNDFILIGRAN.OMAN.AEDEN.EROS.ENTENHAI.FIEBER.DECKD..BASALT.WERK.ETWAS.LA.MANTEL.RASSE.URAN.A.IPATT.TIC.ANANASABT.PATHOS.R..TR..TOGA.P.WETTEKLAUSEL.TRESOR..ENNS.ILIAS.RIALINIE.E.O.ESSER.DAS..N.N.N.ORT"],
+[15,19,"PORTO.KATHARSISADER.WABE.DUENEREGEN.TESTAMENTTREU.WERT.M..E.I.LEBER.AB.KANTER..AN.STATIK.A.INTRIGE.HINTENKLAR.G.SIRENE.GAKTIV.TALER..IONETT.SAMT..WEM.T.ETWAS.I.TALARAAR.ELSASS.GAGETU.TIBER.TUNNELE.BOTE.MIENE..I.FIT.IRE.IRRE.EBASEL.HERNE.RUF.DOMINO.E.CHOR.WEN.SINAI.H.SAU.N..TEE.F.T..L."],
+[15,19,"DILEMMA.MELASSEODIN.AUTO.ASTERRENDITE.TAUSENDNASE.T.WOLF.UTE.LENZ.WARM.LEE.....OBER..NORNEPEDAL.HEKTAR.ZU.DOHLE..RUBEL.RGERN.LAGUNE.UNOALT.BELEG..GNU.U..KANON.GROTTELEGENDE.PROBE.L.VOLK..HAITI.ESHALT.BIENE..DIEE.DEKADE.GRUEN.IN.R.LYRA.ORGELDAS.ALL.BOHNE.UIMKER.LIED.ENNS.EI.M...RE....T"],
+[15,19,"METEOR.KASTANIEABEND.HASE.GANSGERTE.INTERESSEIRRE.ART.LINEALE.INDUS.BETT.S..AN.ASCHE.T.OSTSTERN.HERZ.DREIPO.AKT.UNIKAT.TOMEN.ABT.MISERER.IDOL.ESTE.NILTAG.ZAR.T.SO.E..LEDER.WAL.DOSEWERRA.AAR.GEBETU..ANMUT.MARS.ATEAM.ASTRAL.TAT.GRANIT.ERLE.R.VOM.ENERGIE.RADI.UNS.RAIN.SILOA.TOT..TEE..O.M"],
+[15,19,"ORIGAMI.KORSIKAPANORAMA.PATHOSA.STARK.LATERNE.MAI.SEGEL.I.D.MASKE.REH.ANTONUNS.IM.LEHM.URISKEPSIS.NOTAR.EIO.REMIS.R.GIERK.LINIE.ANTENNE.VON.K.OH.AN.T.KATZE..RARITAETASS.BLEI..G.UNOBEERE.KOMPASS.TI..ARSENAL.ESTENASS.EL.NATTER.ELTERN.RIGA.NEU.LINEAL.EINE.URLEE.STAR.AGIO.N.ER.T.B..TOD..E"],
+[15,19,"EMPATHIE.RASSELLORBEER.PALETTEBOA.ELLE.HEIRATERDE.DATUM.FETT..OHM.NUR.ZEN.EDA.RENDITE..GARRAKETE..ENTE.S.URI.ARBEIT.IDEEC.E.POL.LESSINGKELCH.UM.NAIV.G.U.HEKTOR.AGAVE.LOIRE.DUFT..O.KERN.THESE.PATER.TASTE.SUD.LUGEHE.TEIG.E.AMMETANNE.SOPRAN..LAS.ERNST..ZINS..SEINE.ILLUSION...D.U.K..R.EGO"],
+[15,19,"ASSEL.ALGE.PFADSTATION.LIBELLETALAR.TRAN.SATTRAD.AMEISE.TU.AATOM.INN.RE.T.IL..AGENDA.IDEAL.MELONE.LENA.D.QUITTE.EINERLEIUNTAT.GRAT.MORDADE..MESSER.Y.AR.LATENT.NEPAL.ZU.LEHRER.GOLEM.SATIRE.EDEL.IOKANAL..HIRN.WERA..R.MEISE.AERAFEZ.KAIN.HARN.LKIES.ALTE.LEIB.ANNO.SEE.SPAGAT.S.G...N.I.L.U."],
+[15,19,"HAFEN.EITER.LOSOSIRIS.SERENADEFERSE.STEIG.BEI..MATTE.REIM..F.LATERNE..EICHEDA.Z.ISLAM.EHE.AUE.STEIL.ATOLLUNIKAT.TOD.ERLEMEDEA.LEERE...BE.EILE...ANTIKENORM.STRENG.NUN.V..PERU.GEIST.WADE.LAHM..NETZALIBI.URAN.KLEEG.ERNTE.GALA..UE.LOT.RIEGE.GASNIE.ER.GNEIS.T..H.ARIEL.LEITER.M.UNO.U..RE.M."],
+[15,19,"STAND.WEH.ARSENARBEIT.TOILETTEMITTE.PUB.PIRATEL.Z.GEIER.FETTNOT.WEG.LESEN...GAS.NAH.DU.GUTFINTE.SIRENE.LAJENA.RUNE.D.EMSO.ELF.STIL.KIESRE.LOS.EFEU.N.EDIA.SEIN.TROST..TRESEN.STAB.ASHEIDI.DATEN.FITAREAL.ISAR.SAGEA..M.LEID.TALARROT.MONET.HUT.N.DAUER.N.ARMEE.RENTIER.DUO.RIO..ZEN.A..AN..S."],
+[15,19,"TERRASSE.RITTERODEON.ERBE.ARNOTENTAKEL.IRLANDALT.N.LEHM.ESSEL.IMAGE.A.ANS.O.WEISE.KAPITEL.HART.THOR.D..IMES.TATEN.LAGUNEI.HEROLD.E.ERSTLEO.C.LOKI.BIER.DRAHT.RATTE..OWETTER..LEITER.AN.L.UNSINN.TORM.MATTE.F.TAUBESEIN.HUT.RELIEF.IST.ANODE.L..O.DEICH.TAUB.WIRWERK.NIERE.LAHM.RE...N.M..ALM."],
+[15,19,"ORNAMENT.WIESELBEIN.HERA.MITRAOMEGA.TESTAMENTEI.STATUE.GERTE.SITTE.E.FERIEN..N.ERZ.JA..L.TMEDUSA.PARKA...AGENT.WAHN.NAMETEXT.SAAR.MILANEL.ALTAR.MOSAIKR.STEIG.OEL.R.LIDA.IRE.DILEMMAERNTEN.REN.B..V.ADER.RUM.KETTEOH.N.MUS.MARIA.STROH.ISLAM.ENGL.ORION.ULM.GNUORB.R.ERST.LEER..E.N..ETA..L.U"],
+[15,19,"MARATHON.OBOLUSIRONIE.ORNAMENTRASTER.T.KREIDE..SERIE.HERNE.ROH.N.N.MOLE.RENREIN.GLAS.NO.P.TIBET.ARES.BROTEMS.RAND.AMEISEN.E.AUGE.HANG.M.ANMUT.RANG.ALPZU.AMOR.NEID.IOYETI.ROST.EULE.K.ENG.MOOR.RABELENZ.WANNE.SUEDUNO.HAND.SATT.ESTREIT.EKEL..IN.E.BETT.ERTRAG.UNTER.OLIVE.ALER..R..TALER.RUH"],
+[15,19,"RAUB.FASS.MASSEORNAMENT.FALTERKATHARSIS.KLEINO.ENNS.LIGA.UNSKUR.KEHLE.BOE.TORT.O.A..WERRA..NAH.BUSSARD.URLENA.OTTER.ESTEA..USA.ENZ.NEONSPREE.TITEL.L.NEI.RIVALE.ERBSERAD.TAT.N.BESEN.NUT.GEIZ.ENTE.DOM.WENN.ART.LAI.MAO..DUR.EGERES..TRAINER.O.TBONSAI.EINERLEI.H.ENG.NOAH.EMS.N.T.A..N...MUT"],
+[15,19,"BASALT.TENTAKELITALIEN.KORALLESELTEN.DEVISE.EOMA.DOM.LEO.IHRN.M..ROM.L.KNIE.SAUM.TELLER.R.GENF.LILIE.ELSEEIDER.VON.STIERSTERIL.NEKTAR.LT.R.F.LEA.A.ASEES.AFFE.LENZ.A..AMT.AUF..DOSISKRATER.ALS.RITTEGGE.BASE.UNTERI.ESSE.SINN.Z.ELUNTE.RABATT.LI.R..NEID.HEIRATPARIS.NEU.NEIN..NAME.D.M..RAD."],
+[15,19,"SPUR.SEHR.DAMPFPANORAMA.BOLEROEPOS.MUSE.MOTORRA.IRE.EID.ERBEB.IN.NO.LOB.OELESSER.TRESOR..LRIA.AKTE.ETAPPE.GRAM.EIN.EHRE.AN..PERSER.MAISMASTER.ERIE.GNUBLEI.OB.OTTO..DO.NESSEL.TAFEL.SAAR.IRIS.GEIERSET.DOGE.HENNE..R.TON.BOE..ERZKADER.TELL.BREIA.EITER.IDEAL.NHEIL.NERV.GREISL.N..ZU.E.O.I.."],
+[15,19,"SISAL.GRAL.ZARTESTRADE.LITANEISTATION.TERRINES.BIER.GABE.S.GES.G.SPUR.SI..ELEE.ACHT.VENTIL.I.ZAHL.GONDEL.ANKER.OPER.IRISBEIL.EXIL.GERA.E.ETAT.ADE.NASSRUM.HARN.DU.S.U.NEUN.AIDA.ESSESINN.VISUM.NETZPO.T.ENTE.AN.E.INTERN..L.ESSIGE.ARIE.KLAR.ALELATTE.JA.LAST.I.U.AST.LAB.KARG.S.NEU.K.A.IN.E"],
+[15,19,"APATHIE.NASHORNLATEIN.KASTANIEPALETTE.STOIKERARA.ZEILE.L.EGOK.STERN..SAALE.AS.E.NEFFE.B....ARNO.R.LITERATAGENDA.PANORAMAREGIE.SAUER.DESM.ASS.ART.FRONTALL.SATTEL.IN.EDA.HAITI.AKT...AURA.D.E.SATIRE.NOUGAT.GENESISSEKTE.U.ERTRAG.T.O.LEBER.A.RATRAKI.PASTETE..EO.OSLO.SERENADEM..T.S.E.Z.Z..R"],
+[15,19,"BASEL.ASEN.MASSITALIEN.RETORTESTUFE.TABU.BEIN.E.EBRO.ENG.ALSOST.EINS..ROLLESTAR.F.OPFER...T.DELFIN.RITTEREBENE.HADES.UHUNIL.SAMT.V.DREH.N.WER.ESEL.N.E.SPINAT.PLANET.FERN.LAMA.SERUME.ODE.FAGOTT.NOLOS..SESAM.TRIOSTAB.ELSTER.ASS.T.AMI.E.GURU..TORNADO.HABITATA.UNTER.E.EGER.U.H.T.B.U.LA.M."],
+[15,19,"FILIGRAN.GALOPPELAN.EROS.RODEOEINTRITT.REBELL.ADE.NIESEN.RIOAS.RA.G.EDAM.K.N.SEKT.WIE.ARALTROST.MAL.MIENEWELS.PAN.HANG.SOBOE.ERNTEN.EISRE..ERDE.KINN.IT.KRISE.UTE.TUN.DIENER.NARR..GRENNER.WIR.ULK.EID.R.MAO.GNEISIN.ELTERN.LEINES.KREIDE.DU.TON.ROSINE.TATZE.SWORT.TALAR.ANNOOHNE.E.ALM.R..R"],
+[15,19,"MARATHON.NEAPELADEL.ERIKA.LIMAKASTANIE.TRIESTAMT.UNO.STAAT.TB..AGENT.E.SAGEETAGE..HARZ..R.ROBE.DORN.UNFUG.GENIE.ODIN.LEAHAND.MINE.FRONTI.DATEN.NATUR.TEH..ANNA.T.BASEROSETTE.MOLE.A..REH.INSEL.LANGSTIRN..AHLE.IDAE.TEE.MAL.BAD.BSIE.KEIL.DEKADEAB.STIL.HART.I.MIT.ANANAS.IDEE.S..REN.I..E.B."],
+[15,19,"GAR.BELEG.VATERRHETORIK.MINUTEANS.HOTEL.SINAIS.PINSEL.MUS..S.VENE.R.DOM.EHEPAKT.LAGER.RIA.ESTER.TOTAL.DIARE.RUF.TAL.FETTU.DEMENTI.FURIE.EIS.LI.LAUS..MKIES.LEO.ARSEN.ALLES.METRO.NOTFEE.PHASE.RATTEK..PO.NEIN.HEERASTER.D.COMO..R.TORTE.OHR.RAKIBALL.SUD.MOND.NERLE.TRIO.D.AUEI....EIN..E.M.."],
+[15,19,"TALISMAN.MAGNETOMAN.ARIE.HEUTETENTAKEL.KONTURENDE.AS.NARR.IMM..R.B.TUNNEL.I.KANTE.RAT..AHNKUR.ARGON.RATE.ORNAT.ELCH.STILRIO.ZELLE.MIENESO.HERD..FEE.ERIST..S.MARINE.CK.HAST.ASEN.WEHARENA.PASS.MINE.ESSIG.S.KLAGE.DIE.TOT.POET.R.OH.DETAIL.ETAGEHERO.TUBA.REMISL.USA.FINTE.TEEE.HEU.ES.U....L"],
+[15,19,"TAUB.HAST.DATUMORNAMENT.SIRENEKATHARSIS.VERDII.ANNA.L.HAAR.NORT.I.ALLE.LOT..I.DECK.UNS.REHWEBER.TENNIS.REAMOR.HINTEN.AMIGEN.MIETE.APRILENNS.R.E.EISEN.N..ARSENAL.AS...REVIER.TELL.ABKANAL.ZEHN.MUSE.SENKE.REDE.LEEHERNE.WEN.IHM.RENGE.WEM.FLOETEU.I.RARITAET.O.TRESOR.TON.EUROE..OHM..R..L.F."],
+[15,19,"KASTE.DOGE.ETWAURTEIL.MEMOIRENSTERN.PERU.FESTS.UR.WANN.FEUER.NEAPEL..HELENAVERS.RETTER...G.R.SEKTE.RILKE.MOSEL.TAUBE.LUGI.E.CREME.NIERETUSCHE..B..NEON.NAH.GENESIS..IDOMIZIL.LEGENDEU..NIETE.ILLER.FASAN.E.GNU.BAUTEE.SIRENE.MEHR.REBE.NIE.DELTATALENT.TIBET..NU.EI.ARES.IRRE.N..L.GEL..NOAH."],
+[15,19,"TAUSEND.EPIGONEIHNEN.AGIO.EDELBARITON.SKELETTE.ADE.KUBA.BOTETATEN..HELM.N.R.R...FLUR.AU.INKORALLE.GEGNER.AMOR.OHR.REIHERHAMSTER.TENOR.AL..EITER.M.NEST.TANTE.EMIR..A.IHR.A.FLUT.RUHMROMAN.EIN.KANNEIRAN.SUED.ASKETS.D.TIEF.ELSE.A.MANIER.KNIE..PSI.ENG.HANF.KUHKRAUT.WAMS.PATEI.B.E..IM..OPER"],
+[15,19,"SAALE.REMBRANDTELLE.SERIE.LEERILTIS.INTERESSET.ATTEST.RA.T.S.KREIS.EDEN.ODESO.NETZ.A.KORANALM.REIN.WER.T.LIEB.REISE.BREIAKTIE.LEISE.INNM.HERO.STEPPE.GA.ART.METRO.S.WNUN.RHONE.CREMED..PAAR..AHA.URELF.GRAM.REMIS.REIF.FLUSS.POET.BRISE.SEELE.U.GENRE.LEINE.OMAER.MINE.DAUER.UL..ALOE.EL..T.A"],
+[15,19,"PASTETE.MELASSEALPEN.ISAR.TEERSPARGEL.ITALIENS.TRESEN.R.AN.S.LEA.S.EVA.SEKTGANS.ERREGT..A.UM.SENIOR.ADEPTNAGEL.E.DAUER.HS.E.FOSSIL.MOLETURM.SET.LAUS.O.STADT.AUE.TIERLEERE.VATER.O.I.D.MINUTE.ERNTEKOKON.L..DIE.E.AMOR.AKTE.MIMIKR.J.FLAUTE.FUGEADEL.ANNA.WEM.TTU.AAR.IGLU.IST.O.U.M.SEIT.E.E"],
+[15,19,"ETHIK.NAME.GERAGRANIT.KARNEVALGASSE.ETUI.GASTEITEL.MISERE.S..N.K.LUV..ENKELREST.O..HEIDE.AURI.ORPHEUS.TODH.LUPE.ERREGT.ERHONE.KINO.REIN.A.KREIDE.JA.G.AFFE.BEI.KOBALTLEA.DES.WAL.NURENZIAN.HAMLET.I..IRRE.AMME.ROTTOTEM.BUS..BARTAB...TAT.OMEGA.DEBAKEL.EMIR.K.EROS.EID.ERNTENL.AS.R.U.N...L."],
+[15,19,"TAFEL.PORE.IDOLANANAS.SERENADELISZT.ZINN.DREIASS.TEER.STIMMER.ASE.LIST.G..R.ADE.ELSE.TOGA.ENERGIE.SAU.ARMIO.UND.KASTANIE.DAME.KOMET.ZENWEG.IRAN.NIE..TA.INSASSE..SOLOALOE.STEIG.SPURG..LATENT.PEIN.ERIKA..SEHR.UTE.ODESSA.R.EIMERUSA..ALP.BIS..ELI.SULTAN.STAMMKNIE.VENUS..MAI.E.E.ER.T...TOT"],
+[15,19,"RESONANZ.LETTERESTRADE.MATERIEN.INSEKT.TALENT.GRAS.TOTE.LUSTKANT.SATURN.E.IOB..ZUR.GNOM..CNESSEL.LEER.NAHT.TANTE.N.MAUT.URAL.ANODE.TROGR.TURNER.LOT.LA.VITA.RIFF.IGLUZOO.DOGE.ECKE.LANNO.RIND.RANG.H..RAKETE.E.FEENETT.A..GAMS.I..BIENNALE.EIFELARENA.BANN.LIRAHOF.BLEI.IDOL.UN...E.RE.L..M.B"],
+[15,19,"STOIKER.MATERIEEUPHORIE.SAFARIN.ERNST.GENESISKUR.GATTE.NUSS.EL.LOT.ENGE.E...MAO.ZWEI..ALGELETTE.EREMIT.EHO.ESSER..IRONIEKOMET.REBELL.G.IN..ETA.ITALIEN.KAIRO.OBEN.B.AFELD.RABE.DOSISALPEN.BERG.ZEHED..EIGER..BONN.EMS.EIN.HARN.EINOT.MEDEA.A.ANS.RADAR.RITUAL.LWARAN.ABT.TROJA.L..D.BEI..TEAM"]
+];
+const FREE = [[
+[15,19,"ELFE.TRAB.HADESRARITAET.REGENTOMAN.BILD.FEIGESAGE.USA.RENNERI.ERZ.ESTE.T..IOH.LEO..AST.GELNAGEL.TENTAKEL..LEITER.Z.TORSOAMI..TIC.KELTERG.ESCHE.MANIE.NAERA.ORKAN.K.RAV..ALS.EINS.MUTERSTE.EINE.WAS..A..HEIM..KASSEISEGRIM.KRAFT.R.SIRENE.R.PFEILLENA.ERBEN.ERBEELSTER.ATOLL.I.U.T.H..RAT...S."],
+[15,19,"SABOTAGE.LEHRERALOE.HEINE.OASEVERSTAND.SELTENA.NEU.FELS.ZELTNIE.RA.REIS...IN.OPIUM.ANTENNEEL.ANTON.GAGE.R.ALS.OPAL.TEIG..DISKRET.TURNERZEN.R.DIA.E..LIENDLOS.ORT.NABEC.EINE.NIESEN.GH..LEID.ENERGIEETUI.LOB.TROST..ATEM.SINAI.TAUEGO..DEBAKEL.L.C.PFAU.EHE.ERIEHAI.MOOR.LINIE.O.E.I.B...OZON."],
+[15,19,"TRITT.WER.WESTEEINERLEI.LEITERLOTSE.IDA.STANDL.ESSEN.LATERNE.GRIEG.OTTER.I..RENNEN.AHN.ASTDAS..LEHRE.TU.AIBSEN.RE.NOUGATE.EPIGONE.CREMENO.OEL.N.SKI.INEROS.ATEM.ENG..RAD.ASE.AAR.AHA.KEIL.SEIN.ESELWERRA.TINTE.SIEEL.ORKAN.OPFER.S.ANMUT.KNIE.ASETUI.S.DA.KRETANASE.STILL.SI.U.T.....ETA.ES.M"],
+[15,19,"GRANATE.INTRIGEEIMER.IGLU.ELANRASSE.NETT.BLUTT.ESSE.LI.SEELEEILE.UM.SET.R.N.N.LILIE.LOS...UNS.REST.FLAUTEREIHE.TUN.AUTORANNA.GEIER.MONDN.ASSEL.ROH.P.E.SISAL.POLEMIK.ZU..ABER.LEIER.ENKEL.MISERE.E.IDOL.ZINK..NEIDT.H.WARZE.LEISE.ALTAR..LEA.N.GPREIS.LEE.MESSEAN.E.SAMT.ANTONNO.R.OBST..Z.G."],
+[15,19,"TASTE.MAST.BANKISCHIA.KARDINALETHOS.INTERESSEG.IRIS.EISEN.EIE.L.GAR.REIN..SLUFT.RASEN.ACHT.R.ANGST..ALOE.TANTE.SOG.REMISALE.SKELETT.OMAN.ASS.LATEIN..NZEPTER..TAG.TOD.HEIL.GNOM.MUS.HELL.SIE..PARISO..LATERNE.LIRARUH.NARZISS.NILTRESOR..ECKE.SO.NEID.LA.HIRN.MPERLE.ELSE.BOJEO..O..AMI..ETA."],
+[15,19,"MOOS.FABEL.WORTARSENAL.MAKABERSTIL.SPASS.TOGAT.REIS.L.E.TEIG.ZINN.SPORT..EIDES.STIER.ROH.KAN.SERENADE.OB.T.BELEG.K.SISALEDEN.U.ZEHE.EHENOTAR.TALENT.RE.NOTARIN.U.ADERFAN.SONDE.WIE.EAU.GESTE.MAGIE.U.MANIER.URANUSNEUN.N..OST..LA.GEGNER.DEBAKELWEH.E.ASE.URI.BALLES.DOM.RINNEL.E.T..G..GEN.I"],
+[15,19,"GENESIS.MELASSEARAL.REMIS.REIFLITANEI.STRASSELEINE.NIERE.SAUE.O.BOE.RASSEL..ONKEL.REDE.L..EH.ELITE.ERZ.ELGRAL.VAGE.VERDIE..TREUE.REIHERRODEO.BLEI.LENA.PARTIE.GEBET..BAR..D.TOGA.OPAULM.DOSE.ERTRAGB..RELIEF.RUINE.GRAM.ER.WERK.NLOESUNG.BANN..T.LISTE.WER.EVA.AFFE.SEITE.RIND..E..T.RA...AS."],
+[15,19,"MENSA.LAMA.AKTEAPATHIE.AUKTIONROMAN.NASS.HERDASEN.ZART.HESSET..DIE.BESEN.O.HOF.OCKER.E....ODEM.HAI.GRANITNERO.EITEL.RUNE.SINN.N.PALETTEUSEDOM.EISEN.ERFAN.MUSIK.HAAR.E..FASAN.UR.UNSR.TADEL.KREBS.A.MOLE.OMAN.ETATWALL..MATERIE.UALL.NIETE.E.R.RT..MOB.TRAUM.ANT.SATIRE.HEISS.E..OESE..A.TOT."],
+[15,19,"TRITT.RAST.EGERROBE.PETERSILIEASSEL.NOTE.SUNDSTERIL.M.SEIT.ES.N.RIO.BERG...EL.TAG.EINS.RAD.IHR.ANIS.THEMASTEIN.AMOR.EFEUTEIL.OBEN.KRONEARNO.DER.MOOR.RN.EGGE..ROM.M..DA.IRRE.OBER.RA.BLEI.BAD.TIBERSEE.EMBLEM.VAGEARTIG.EGO.WARANH.T....E.WAL.LANIEMAND.TATEN..E.RUHE.LIST.UTE...TAU..C.E.NUR"],
+[15,19,"KATHARSIS.PIRATRARITAET.KABINEARIEL.GAS.RIEGET.ORAKEL.POSSE.ES..N.NIL.D.ELFRABATT.EISIG..U.I.SIRENE.EIDERSTOIKER.DU.EUROOESE.UNS.TERRORH.INN.TAFEL..S.NUR.IDEAL.STEIG.TIBER.LUPE.BOALOS.TAPETE.WENN.P.GENF..RAIN.GPISA.GAR.SPREE.FEIGE.DAUER..IME.TEIG.N.RIVALEIST.NELKE.L.REHL.E.EL.E....M.L"],
+[15,19,"HASS.HERB.STALLALPAKA.EINERLEINOAH.MOHN.NAGELGERN.L..SEINE.I..GEBET.EGO..REODE.ETUI.ERBSE.TALER.GRAL.OPUSTU.INTERN.WARE.OMEN.ANTIKE.E...ES.INDUS.BEEREUNSINN.M.ZEN.ASN.IMKER.NARZISSDOGMA.AMOR.IDEE.V.E.BROT.HAIN.SAAR.AIDA.UNO..ALL.ESTER.N.MUTT.LINEAL.IDA.NOZWERG.ELAN.LIST..SEE.T..N.M..E"],
+[15,19,"SALAMANDER.HALSTRAUER.RHETORIKREISIG.ARM.RATEASE.NO.HEBEN.ELS....SET.R..IRESEIDE.R.HABITATEIN.SELTEN.SATT.STATIK.IDEAL..FERSE.OBST.RIGAANIS.ZEUS...EIST.GEGEND.PLANETADEL.DIELE.U.RELI..WEG.EINST.R.VATER.GENESIS.SATAN.WER.RENTEI.TUNNEL.KONTURTIEF.ORDEN..ENZT.SENAT.TIER.D.E.T..H..AERA.E."],
+[15,19,"BUSSARD.HAMSTERANTIKE.SABOTAGESTRENG.ESTRAGONTEE.EICHE.DA..N.RIO.EIN...TOTEOTTER.AERA..ZUR.A.LOB..ELSTER.ENZ.SELBST.RAINT.AKTIE.P.WANNEWOHL.LIMES.B..AARMEE.SEKTE.KAP.I.I.RENTE.ALLEAGENDA.T.REBELLPAN.AUTO.NIERE.AMT.SPORT.GRUENTIEF.ER.ADE.S.EH.NAH.SATIRE.ASIO.S.POLEN.LAUTE..S.O.ENG.F.F."],
+[15,19,"ROBE.RAST.RADAREPOCHE.PANORAMABANK.GRAU.SAMENELSE.AAS..ELENDL.A.FLUSS.T....LOIRE.B.ANTWORT.B.IST.LAIE.BARGEBET.EULE.REBEIRIS.OHNE.DONAUP.LEID.G.BIS.T.SUD.NEBEL.LISTE.H.IDOL.EBENE.BTU.MINUTE.MEISEH.TAG.SERUM.TORES.GOLEM.RASEN.OESE.E.PAN.T.ABRIA.SIRENE.ALTEINN..BALI.TRIERE.D...D.S..K..G"],
+[15,19,"WAAGE.KATHARSISOSTERN.TOILETTECELLO.HOTEL.IHNH.A.STIL.R.GLASERST.ERLE.NELKE.U.ODIN.IDOL.A.MISTEL.STUNDE..UNTER.STERN.BUBTEAM.PAAR.EBENET.A.ZOLL...ERDEESTE.KOLIBRI..RRA.GRAM.GRANATE.MUEHLE.LOT.LA.METRO..WUT.BANDUNO.DOSE..PORTOS.PROLOG.KIEMEN.RIESIG.AAR...ASUED.V.IRLAND.U.M.E.E.MATT.U.."],
+[15,19,"TALISMAN.NOUGATEMU.TALAR.BRISEEINTRITT.LEITERR.GRAS.ISAR.T.R.REIS.GOTT.BETASO.OST.NATTER.SOHM.EIS.MEHL.ESJ.UM.TURM.REISEALS.JEDE.SOG.T..EITEL.NEON.WENORKAN.ODIN.HERO.C.LAB.INDIEN.TEHRE.LOTSE.LIGALEER.ADE..EIGERC.G.AUE.PERU.Y.HEISS.MARS.MASS.GETTO.BASE.DIARE.I.RIEGE.ZART.L.L.B.R.N..M.Z"],
+[15,19,"RESONANZ.MASTERESTRADE.MATERIEU.INTERN.REGENTEKLAT.Z.LIMES.T.ALTER.DIA.LOKIIN..RUBIN...R.CMAST.FASSADE.EHKLEIN.SKELETT..E.LEITER.TRAUERRIEGE.LENA.TRIO..NETT.TORF.ISTAS.LEID.R.RUNE.DOM..TURNIER.NOAGENDA.HERING.BM.L.ANNO.R.ERBE.WATT.UNTEN.AARDAS.EINER.OPUS.UNSINN..AUTO.TUODEM.N..B.EL..R"],
+[15,19,"SALBEI.PANORAMAAMOR.MOLL.MILANATTIKA.ATLANTIKR..SEGEN.I.NASE.SEELE.ELSTER.RBAD.C.ETAT......METHAN.VENEDIGPOLO.ANNA.ANODERA.GASSE.ERTRAGA.MAI..BARREN.NGNU.DOGE.E.N.RE.ETWAS.LAMA.TORALTE.TU.LINEAL..KEHLE.GOTT.ULKWER.ARMEE.OPFERE..TUNIS.KNIE.IIBSEN.ETWA.A.ASTOILETTE.H.NABE.A.L..E..L.O.T."],
+[15,19,"RAST.EDAM.BASISUNTERTAN.TALENTHAIN.AUTO.LEINE.NEON.MOSEL.NEUNARR.ZENIT.VENEAS..ZEN.RATE..RS.LAUB.TITANIC.EMU.GREIS.TUNIS.ANS.AKT.TESTATDATEN.LADEN.R.AASEN.BANAL.ZIMTC..SAAT.ULK.G.IHEROLD.FEE.WERK.HORT.HERR.U.U.WEH.EPOS..PREISE..FROST.DOMINONAME.RE.KUR.GEN.RATTE.PARTIE.N.AXT....P.O.R.E"],
+[15,19,"TENTAKEL.HUMMELODEON.LESEN.AHATERRASSE.ROGGENENZ.N.TRAB.AN.ZM..WARE.D.EBENE.TRESOR.RAKETE.KIES.B.MINE..URRENTIER.ATLAS.EORTEN.ES.R.STABK.ENKEL.KANTATEOB..A.IMAGE.ALLDARM.NEIN.TOTALIDIOM.FLOETE.N.L.GRAT.ANS.SATT.NASHORN.E.ERIEWO.ELLE.ALM.SKIETA.ELITE.ASE.CRADAR.FUROR.NAHTREU..E.A.S..B."]
+],
+[
+[17,21,"SAMOA.NOTAR.ANKERTHEMSE.BUDE.MARIAALLES.LEBEN.BRANDNEON.BANAL.BORNEOD.N.WEH...GAS...N.REFORM.ILLUSION.WO.IHN.TRAUM.REIFAMPEL.KARST.WOLLERAUB.MONET.WEN..SENDE.INN..HABITAT..ER.STEIG.BEERE.MIR.HEU.TALER.ARAUM.HERR.ALE..ISARSATIRE.PLANET.S.O.GERN.HAI.ZIEGE.MFERSE.OPER.DER.DAI.RE.GRANAT.RATE.AUA.SET..BAR.NEINS.SAAR.BAAL.LAUNEK.S.TATORT.PATE.RO.E.Z..AMT.OBER.Z"],
+[17,21,"PASS.MASTER.TROSTALPAKA.TOTAL.ADERSPAGAT.ETAT.BIENET.RETTER.G.REN.AUENG.ZEHN.EBER.UTET.EHE.R...EINER..ELLE.GENESIS.BART.O.IRE.IRAN.GENIEKRAN.STEIL.MINUTEREGENT.REBE.FEST.E.E.OESE.ERST..EITENOR.T.KINO.WARMABT.NIETE.SPIEL.P.R.TERROR.TROLL.UHOSE.RINNE.A.SEILA.ANGEL..RAND.EMSRATTE..KANU.UR.K.TITAN.GATTE.EISEN.D.K.WILLE..LEERELASER.ETA..ALGE.SI..LA.R.S..N.E..T"],
+[17,21,"OSTEN.NATUR.SUPPERAUM.LADEN.SENIORTUNIS.HERDE.STALLE.DREI..M.WESEN.ENUR.G.HEIDI.EROS..RAKETE.NAGEL..URJA.ALARM.N.B.AHLEENNS.TRICK.RABATTD.ESTE.SI.TOR.RATELTERN.TABU.TONNEROT.A.RE.INDIZ..R.K.LIBELLE.AGENT.LITANEI.ERST.AERAI..GERSTE.TURNIEREINERLEI.DAME.NUND.ER.I.TAUB.IM..O.DA.INTERN.THESE.VIPER..LIST.ELEND.VERRAT.ETAT.OTTOWALZER.EL.NEON.ESO....A.H..ZEHE..E"],
+[17,21,"HADES.ARMUT.DRAMAASEN.KLEIN.RIESIGSEGEL.TINTE.SITTET.ERIE.SEE.AKNE.N.ENGE.HERNE.R.ROTEI.IDEE.V.SIEG.V.UNKE.RIVALE.TALARLEO.SOLO.ALL.GALAE.MAAS.LEU.EFEU.S.HELM.ALP.LEE.BISKETTE.L.OSIRIS.REAU.ENDLOS.C.NEPALSTAR.OEL.OHM.GEN.SET.PREIS.TIBER..E.OMEN.VIA.SENSOR.GLAS.RENTIER.EMUSALUT.U.AHORN.REHES.E.LINIE.E...G.ISAR.UNO.NO.RADARNEU.PFERD.PROBE.OE.S..T.M..A.M.R.H"],
+[17,21,"OSTERN.STAMM.SEITBEERE.SAALE.BARDELISZT.ATTIKA.ABERALT.TANZ.AKT.LEERT.ABEND.PSALM.N.AELTERN.PO..AUF.AS.A.L.OBOE.ASSEL.SBRIEF.ASTER.KRISE.V.GUNST.DEMENTI.WEM.ROT.BASEL.ENZO.ATOM.VOM.T.FRAUREN.RADON.HERA.INTRIO.DUNST.OESE.F.LEHRER.A.FRIST.TWERRA.SPIEL.HAAR.I...BETA.MOPED.IMLETTER.TEUER.EGGELIRA.IBIS.TOR.AASETAT.EIN.REBELL.S.EBER.LAIE.ESEL.E.L.N..D.OH..TEE.R"],
+[17,21,"GRIEG.MARIA.MASKERAHM.KORAN.MENTORADRIA.RENTE.STALLNO.R.ZANDER.SERIEANS.GALA.REGEN.B.T.PAAR..WEM..NARR.SALUT.BASIS.ERIEHAGEL.HAMSTER.M.BAUA..FERSE.SIRENESET.TEXT..MANIE.LER.RUHE..HYMNE.EL..HERD.GRAT.ESEL.IRONIE.REIHE.EILENUR.N.MAI.OHM.GELDING.EINS.SEITE.SIN.RENTIER..NARBEGEGEND.T.ASIEN.A.O.EITER.ATEM.GENF.ELFE.ILLER.NONNEORB.NAGEL.USA.N.R.Z....AUE.M.H.S.N"],
+[17,21,"PARK.BONBON.PUDEROZEAN.BAUM.MINUTEKULT.POSSE.ANTRAGARIE.FEE.GASSE..EL.ERBE..TAUSEND.L..F.ERIKA.GEL.OH.PO.EID.RUNE..TRANAPRIL.WABE.AGENDALAUT.HEU.UNTER.EHELBE.OSTEN.LIMES.T.ERSTE.L.FAZIT..TAL.TENNIS.N.NASSEL.WAL..TANTE.GUT.ADER.POET.I.VENEFRESKO.B.TOKIO.DUAMME.RIEMEN.ORT.ER.URAN.NELKE..UHRNOT.BAD.T.ETAPPE..F.VETO.HALS.AFFETENOR.GRAB.C.TEER.N.M..E.N..H.ER.Z"],
+[17,21,"ALLES.SPASS.KANALLEER.DELLE.MARINELINSE.LATTE.MIETEETAT.VENE.TAPETE..E.EBENE.HANF.ENGART.UR.TAIGA...NOL.ERBSE..TENTAKELPERU..PILZ.AUTO.FA.RHODOS.EISBERG.KLAR.OSLO.N.AMSELAAS.UM.ABEND..IRE.USA.IMMER.UNIKATUTE.UNO.ROBBE.A.TL..ANODE.SAITE.REKLIMT.EIS.LOTSE.R.ASTER.DOSIS.SIE.WUT.REGENT..REMISOB...NORNE.SIRENEC.TRITT.ERNTE.REHHEU.HEIL.N.ASS..NEIN.N.K....BEI..E"],
+[17,21,"AKKORD.KRUME.KARGRAUPE.PIANO.FEUERATHEN.SENSOR.LAIE.Z.R.KALK.SAAT.SIWEM.MAL.EH.KLEE.SE.I.AMME.ISEGRIM.BALSAM.SONATE.TONE.AAS.STATUE.HERARANG.RIESE..DURST.L.ESEL.ENZIAN.EIWIR.OBOE...BUDE.O.BAHRE.THEMSE.NUNEISIG.MAUT.ERBEN.D.TREUE.MANN.IRISAMEN.FLAUTE..EGO.MIR.LEO.S.TERRINE.N.HERNE.ETWA.E.LHEBEN.ELAN.IST.ASE.ISAR.INN.GERSTEFELS.ARTIST.NO.E.ERDE.T.ES.U..G.M."],
+[17,21,"KASTE.TROST.RASSEADER.LIEBE.FILTERTRIER.BIENE.FLUSSEINS.TENNIS.F.RATRA.EMIR..OST.AMME..KNIE.SERIE.G...AUA.ERBEN.GENESISUNRAT.AKTE.RUNE.ESITTE.STEIN.STIRN.OEL.WIE.GAMS.TODAN.ARES.GERA.ZEHEL.ESEL.TERRINE..RPOL.ILIAS..NACKT.AMEISE.STAB.CHAOSKANNE.STEIL.HERR.A.D..BOE.DUFT.AST...KRAN.HASE..TORGOBI.UNKE.ELBE..IABEND.EURO.SELBSTNORDEN.LORE.TAU.TGEN.S..T.T..ANS.."],
+[17,21,"WAHN.RAUTE.MARMORORION.RHONE.LIEBELARVE.MUND.SPATENF.SEKTE.NELKE.ART.ZELT.EHE.EIN.P.ISI.LAB.E.FEZ.AHLEANKER.LIMA.ZEHE.RGNU..KORALLE.ORB.E.RUF.GALLE.ER.AB.MIR.BETT.TORNADOBOOT.E..ALTAR.S.HROSETTE..OESE.TUNAS.I.ANMUT.EGER.EU.ALS.DUNST.TRAB.TOD..WETTER..BLEI.TESSIN.A.OPUS.T.STREIT.STOLA.EROSPO.ETWA..FLUG.UNOA.ALTE.DIE.KERN.NSPREE.TURNIER.EIDS.M....RE.M.N...E"],
+[17,21,"ERSATZ.HARFE.HASSREIM.EBER.LITERATDIEB.BARITON.REUEEH.O.RABE.REMIS.I.E.SAAL..WARAN..NFRIST..ODE.LAGER.A.R.OPA.ALLES.LEASTROM.BONSAI.WEINSIEB.DECK.U.SANFT.B.STARK.ABSURD.ITESTAT.EMS.ALM..KART.STAR.PATT.AUEU.ARSEN.TENTAKEL.B.DIELE.AKT.NORM.ENTE..KELTER.JA...I.MAGD.E.NABE.OHBESEN.O.RANKE.FEE.RENDITE.SEIL.ALSWEN.EREMIT..ENZ.SE.ANNA.I.EWIG.IREH.T..N.R.ROM..T.."],
+[17,21,"FROST.MOSAIK.LENZREDE.NEPTUN.GENIEABEND.KARAT.ENDENGESTE.K.E.REGAL.IE.SET.ALIBI.E.ORT.BANAL..TAG.NASE.SO.ZIEGE.SEIDE.SITOT.LERCHE.G.RITTETAT.RUHE.ALTAR.AU.S.TENOR.DUO.ALLESTER.D.DER.GEN.IRIESIG.PELIKAN.RE.T.SORGE.BAU.TRANETUI.ARCHE.PREIS.BERG.NAH...FINTE.R.A.TAL.BESEN.UNSOHNE.T.SATURN.A.A.AUSTER.MAL.EKLATKASSE.ORB.TU.I.DAUR.EINS.USA.ANDENH...LOS.S.N..NUR."],
+[17,21,"PAPST.KANT.KLEISTIRRTUM.LIEB.EINERSTIER.EGEL.TUNDRAA.MINUTE.LAU.SIEB.HELENA.RE.TATEN.NIL.RIGA.RITT.NAHER...KERN.SILO.DAITHAKA.BETT.ARSENDEIN.THESE.KNIE.G..ROT.EITEL.TEIG.LAND.AUTOR.HINTENU..ERST.R.PAKT.RAVON.OPER.POL..BAD.RASSE..PASTETE.EBIS.SKELETT.BASELROST.TROST.FEDER.IN.UM.ORT.SIRENE.S.TRASSE.OEL.L.M.APRIL.I.THEMA.WIEN.AN.NOTAR..HAITIT.N...N.T...NUR.D"],
+[17,21,"KARTE.BORKE.KATERODER.LIBELLE.RATELESEN.SEGEL.DATUMI.EFEU.LEIER.LEIBKORFU.KINN.OB.N.R..VENE.S..ALOE.JABIER.MEKKA.LEITENOH..BUG.AUGE.MONDAMPEL.ERNTE.SENAT..AREAL.TON.URI..WALLIS.FERIEN.CIAAMME.SAU..ENDE.R.NIE.PERSER.G.REIMN..TALISMAN.MORSEETWAS.E.PIANIST.N.RASSEL.ANTON.RATWELS.R..T.UTE.A.OES.EBBE.HERA.EGERTOD.REISIG.ROT.I.TREUE.SIEG.I.WANDE.S.I..E.E.N.AUE."],
+[17,21,"ASKET.STUFE.DAMPFPAAR.BOHNE.BOLEROFULDA.GOTIK.MOTORE.KEIM.REGEL.ERBELA..DAS.NEPAL.OEL.LITANEI..LIED..LALBA.NIL.HEER.LEELEISE.LITER.CHOR.TESSIN.AUF.AHORN.A..ES.ASSEL.ERBSEROM.IHR.C.AS.NETT.ROGGEN.HEBEL.E.ASILO.BODEN.HEIRAT.GENRE.E.KANON.K.JA.D.NOVELLE.TANZAMSEL.PIRAT.MEDEAVIEL.MUS.V.WARE.UA.H.MISERE..SELEN.ORTEN..O.HASS.N..D.OHNE.SAAL.SATT.E.DREI.T.IM.E.E."],
+[17,21,"MAGIE.KASSE.HORDEOMEN.MALTA.KURIOSBILD.ARTIG.ATTEST..BIENNALE.B.EGERAB.EINER..MINNE.AFEIND.V.RHONE...GFIT.ETAGE.HESSE.OE.APRIL.IHN.TITAN.ALL.E.EHE.FOEHN..RIA.FEDER.ARGON.BIENE.TERROR..SOGREN.SAAL..EBRO..IEL.WELT.HASE.PATEI.SOLO.WADE.WEBER.ROT.EBENE.HIRSE.KANAL.ELF.SEE.URIASEN.ASS.RENNER.RIST.IRE.DEIN.IDOLNETZ.GNU.IDEAL.DA.L.UNO.HEFE.LESEN...G.S.U.E..P.I.D"],
+[17,21,"KOHLE.PATT.LEHRERAMEISE.SUED.HEIDEKARAT.ZINS.SELTENT.ZIEL.E.SET.MUNDUR.S.IHN.IRAN.A.IS.MORSE.ANNA.GLUT.SONATE.R.STAR.REBAR.U.RECHT.LAST.ETAPPE.UHU.RITTERLILIE.ELEND.B.RIOER.E.SIE.GOBI.ALSGETTO.N.HERO..S.I..HART.KARTE.ASENKUR.DONAU...DUENEE.OMEN.PEGASUS.D.INNEN.WERRA.OTTERLI.L.WIR.ARM.EINE.SPATEN.DU.EHRE.G.C.SENDER.WIE.RIAPHASE..GENESIS..L.EBER..OH.GEL...."],
+[17,21,"ELFE.WOLLE.KOBALTPARIS.DUELL.RADIOOBEN.REGEL.STRENGC.SESAM.REGIE.LEAH.KRAN.RE.ENNS.A.EGO.AKTE.CIA.AHLE.R.STERIL.SITTE.BBASE..AHA.T.RILKEILTIS.GENF.MARMORS.ALIBI.DEVISE.C.ORT.SEKT.ZINS.IHMNOUGAT.UM.SUEZ..O.CELLO.SALUT.WAMSEH.O.N.CREME.ERIEREISE..HAI..TROLLS..SKELETT.DOGMA.TITEL.A.HEBEL.ANSEMU.AS.FORELLE..P.KRATER.N.EL.RAKITEIL.TAL.TRESOR.EURNE..T...E.OST.L"],
+[17,21,"ELSASS.BAAL.MORALMITTE.HALM.MARINESTATIK.MOST.IKONE.ARENA.BEERE.A.A.IN.SET.U.LATENT..HEFT.ESSE.GAR.OHMMIR.ARA.SEITE.NEU..OST.GOTIK.MONETDES.TRESEN.LITER.ISCHIA.T.TRITT...ETHIK.HEIRAT.OVAL.R.RADAR.IDEE.IDAWANN.EINST.RITTERODE.ORT.ETWAS.A.VHERDE.IHN.ATEM.REL.ZOLL.EDEL.NABE....G..KREIDE.HAUTAMME.ALARM.TELLERLAU.AUA..E.ARES.OLASER.GENRE.DRANG.SEIT.E.O.S.E.M.."]
+],
+[
+[19,25,"MASS.KATHODE.ELSASSASTER.KAIRO.THEORIENEIN.INTRIGE.RENNENK.MINNE.TEER.G.NO.KO.MOOS.WEN.EBENE.RE.GERTE.E.T.MAI..SO.LA..ALARM.LINZ.WACHIMMER.URI.ETA.SUCHEESEL.GRANIT.L.ANKERB.MITRA.ENTE.BAD..I.NOT.A.URTEIL.LEHENLAIE.LARVE.NASE.ENGUHR...PAAR.EGO.HUT.N.ELTERN.ERREGT.TEEGENUA.I.USA.R.ABENDEI.STALL.SUD.ZUR..E.MOTOR.ATEM.DEBAKELWEH.RATTE..HEBEN.T.ARMUT.OEL.NARR.DOSEL..R.STILL.F.AS..C.DEKADE.NEAPEL.EICHE.RELIKT.RUINE.IHR.NABT.ETAT..E.NONNE.DAST.LEU.ESTRADE.DIESEE.E.B.RIA..E..O.N"],
+[19,25,"SAFARI.WEISE.HEKTARTHEMA.TERRASSE.OASEANDEN.ARBEIT.EMBLEMR.ENKEL.E.TERROR..BKUR.EBER.HERA.SAUER.L...BRISE..USA.RIAAMEISE.TEIG.MAI.INNREIHE.STERIL.AKT..DI.FRIST.LATENT.OBSTEHE.TOILETTE..BROT..ALS.FEE..ERLE.TRANTU.AHORN.FREI.RENTERETTER.ALE..TEE.EISER.ALTE.ERNTEN.BOOTS.UND.BREI.ERNTE.NOOEL..BEERE.N.SEIL.RRUM.WANN.NEON.ANIS..L.HELENA.TRAUM.LUGDETAIL.ETWA.C..GIERR.AST.ENTE.UHR.REDEURNE.EI.ELF.TUBA..IC.G.OST.STAB.BAMBUSK.OB.SEKT.LEBEN.AN....ADEL..ALT.LASSO....DUR...B.A..LOT.."],
+[19,25,"GRANIT.HEROLD.STAATLESEN.RADAR.RETORTEODESSA.SATIRE.ATOLLSENSE.WEM.GEIST.MALS..ELSE..TAG.TITAN.EKEL.ARES.METEOR.TU.AS.KUR.ODIN.UNO.INERSTE.AKNE.TEE.SEKTSTERIL.LAST.TRITT.ESERUM.MIT.OPA.D.WENE..T.DEMENTI.SESAM.NOAH.AMT.AERA.EISIG..LASSO.ARMADA.N.RAWEIHE.ISAR.TALENT.SA.ANKER.R...MIR.AKTBUS.TIEF.GAS.BIENE.ER.RENNER.SERIE.NIE.ALE.E.LAWINE..FELDBLEI.RUSS.EINE.R..EE.IST.N.T.NOT.POKALRABE.TITEL.REH.NAH.LI..DUO.RIO..ASTRALIDA.ANNA.TRIEST.S.ENAME.I.DIEB.STADT.H..I..S.E.R....R...M"],
+[19,25,"ESTRAGON.TEER.STROMSAUER.REGAL.ESTRADESANFT.ITALIEN.EITERARNO.FETT.T.DEPOT.KY.ERBEN.TEE.I.P.EMU.ALM.STIER.OTTER.URZU...T.L.SPREE.AAS.ORNAT.PLATON.RENNERBAAL.HAUS.LAHM.GNU.E.STRASSE..MAIN.AMTLOS.UNSINN.EINER..I.D.EID.O..INN.PALMEFEE.N.INSEKT.MANIERLORBEER.EGO.VULKAN.ANNO.TAUSEND.S.EIS.G.SATAN.ALE.BIS.SAUGUT..G.UM..MIKADO.NER.STEIL.ANIS.GUNST.ARIE.OMAN.TOTEM..AANANAS.ELTERN..MATTM.SAMEN.GERA.IN.RA.BREI.GEGEND.FLORETTO.N.DEIN.NEU.TRESORSO.SALDO.E..ZINS.RES...S..M.....SET.TU"],
+[19,25,"FATAL.ERSATZ.MARDEREROSION.TRIER.MEISELATTE.DAUMEN.SONETTD.ERBSE.N.FIGUR.LEO.OMA.ANODE.TEE.HERR.D.LEU.PERU.IDEE..TGEL.WERT.ENDE.BINSEA.EMIR.I.MOOR.BREI.STEIG.GOBI.R.NEAPELTURM.WEN.TATZE.TABU.REIHER...N.AUA.L.SSI.KASTANIE.UNKE..TANS.UTE.ORKAN.NULL.L.PATE.STADT.FERIENBLAU.NUT.NOTAR.OTTOEIGER.LAB.TEUER.ETAI.A.INKA.DES.V.DREH.STUFE.TAU.THESE.R.WO..FIT.LOT.ILTIS..EHRE.NERO.IST.ENTENGNEIS.LIEBE.ZAR.RIA..B.ALLE.ERLE.I.OSTPFEIL.EGER.I.ELCH.UOEL.V.RENNEN.L.I.UR.EL.E...G..Z.F.A.M."],
+[19,25,"ETAPPE.SENTENZ.KIESTERRINE.MARIA.PORTOARTIST.SUMATRA.NEUN.R.MASKE.EBER.AS.INLORE.ARIE..R.SUEZ.EARAL.TELLER.MAGNET.N.S..ZU.FREI.VESPERGASSE.ZWEIG.LA..TAU.LETTE.A.KABINE.EMSATLAS.AREAL.ANKER.SRE.ACHSE...VIEL....M.ETHOS.GREIS.ARGOSALL..REBE.SPORT.ADEDIA.NIL.IBSEN..KLEEANNO.Z.LEIER.FAUL.L.E.THOR.REN.PASTETEKASTANIE.N.TIBET.O.EL.ORTEN.NORNE.ESTEI...T.GERA.OSLO.TALMASS.WER.LOGE.DIELE.LAUNE.GIER.LEE.R.NGOLD.SEIN.DU.BONN.DLEO.LEGENDE.LENA...A.MIENE..ANDEN.SILOS.E.A.L..S.AUE.E..B"],
+[19,25,"SERUM.WIESEL.HAMLETKLERUS.NIESEN.KAIROILIAS.ATTEST.STREITZEHN.KLEE.ETAT.IDEEZ.E...IRRE.ERIKA..MEURO.PAN.BORNEO.AB..R.MARS.FEZ.ORPHEUSSAFARI.PIROL..FERSEALL.ESSER.NEST.LASTL.ADAM.GNU.STAMM.A.UHU.LAVA.ROSINE.ORBTOTE..ASEN.ILTIS.DA.BEI.STUFE.N.ENTE.RRE.D.OESE.EGO..RITTALS.UHR.URI.HELENA.T.EKEL...ELEND.NETZTON.BETT.MEDEA.G.ZUERSTE.RAKI.E.M..WEN.KOHL.AU.SAND.IDA.FWARE.DUFT.N.UNRECHTAN.SPREE.MODE.ECHO.T.TEUER.MODELL.K.TUTOR.LI.EINERLEI.ZEN.REIS.ESTE...IMPULS.TUN..H..T...B..G.."],
+[19,25,"TRAKTAT.MAST.PATHOSRENNER.KONTUR.LEISEINSASSE.LOIRE.LETTEE..UTE..EDEN.HERZ.LSO.FAN...ERIKA..EHETAL.MAGEN..ELITE.E..SEGEL.NOTARIN.TELLLEHEN.OTTER.P.FULDAO.RITT.SEIT.PARIS.UKLEE.OMA.L.HERO.TATIO.RAKETE.RA.ESTER..EH.SITZ.AUF.STORCH.SENIOR.ARMEE..T.H.FURIE.OHNE.N.NIEDERENDEN..AKNE.FIRMA.OEGER.MEDEA.BREI.TIC...E.OPER.BOA.SEE.HIHN.IBIS.DATUM.KNIEHAUER.G.REUE.ADE.L.MITRA.ODER..SKELETT.T.IN.NUN.TOTAL.MIREILE.SENDER.ABT.USAT.I.EI.SILO.TEAM..SADEL.NETT.SPUR.ANISTUBA.N..E.T.E..O..E"],
+[19,25,"RELIKT.KARAT.AMEISEATOLL.ILLER.TRAINERMAHLER.ALTER.AUSSENP.NUR.KRETA.ALS.ALTEL.SUD..SELEN...SEE..MISERE.R.PATHOS.NAGIO.REIN.TON.EDEL.HENNE.GNOM.SAALE.EIALE..TESTAT.SPERBER.BRISANT.GAR.AN.URI..V.AST.FIT.STAMM.SGRANAT.TEE.ROH.OEL.AU.EREMIT.JUNI.BROTTHOR..OTTO.HEER.ARAT.NOMADE.SAMT.INNENE.K..DELFIN.TAL.G.G.NEAPEL.URNE.SKI.SOHALT.PLAGIAT.SENSE.ES.LOT.DES.AUE.DEINISLAM.DA..EGEL.ENTED.USEDOM.DIEB.AXT.IIHN.NAH.BAD.EMU.EIN.UTE.ULK.MEHL.RAND.EHE.LEE.AERA.WALZER.N...R..B..I.O.P.E."],
+[19,25,"TASSE.RETORTE.FLORAURTEIL.RADIO.KIEMENMARINE.ODEON.ORIENTU.AN.ESSER..IHNEN.WLASER.P.L.FELL.R.WOT.S.ATEM.TELLER.KUR.NESTOR.WETTE.AGENTLA..ERBE.STERN.EID.AHLE.SENAT.R.EMBLEMU.AKKORD.AHN.BOE..EFEDER..ESTE.RETTICH.RELIKT.E.B.ALT.TORINN.SEHNE.EMS.EDAM..S.METRO.PLATZ.ALOEOTTO.TOTAL.N.ETUI.MF.ALPEN.MATT.NAME.IFEUER..GENRE..TENORELF.ORTEN.ALBA.N.M.NIE.SEHR.AU.RUM.KAP.T.FAGOTT.MAAS.GANSBEIL.AREAL.MUSKEL.AR.NULL..GERSTE.STILERSTE.OB.TEE.NUT..MI.E.ULM.STILL.NEON...L...A..ES.I.D.H.."],
+[19,25,"ATTIKA.KORSIKA.GASTLAUNE.SUMATRA.PARKATUNDRA.LATERNE.BEINES.UNRAT.TREU.GEN.TREIS.M..BEI..LA.ADE.N..TANGO.LATENT.R.EDEL.DUENE.RUSS.MALC.NOTARIN.PORE.LAMAKONGO..G.DOMINO.NAHESSEN.PELIKAN.AMT.M.I..NIE.EVA..ASIEN.FRAGE.D.TALAR.EKLATLIMA.HAUT..LUV.A.REASEN.ELLE.ELFE.DARMG.IGLU.KRUME.NEON.PGAS.UTE..RIEMEN.MAOE.EIFEL.AAR.A.GAUL.....T.BANN.UNTERTANRAUB.BERN.ANNO.E.RAITHAKA.MANKO.K.SAMTTERRASSE.IN.SIE.R.IUM.RIA.EILE.TORNADOA.PERLE.D..WO.SELENLI.NOT.POET.FETT.C..O......L.U.F..Z.K."],
+[19,25,"FREVEL.LATEIN.FIRMAREGEN.MEMOIREN.NEUNAGENDA.SENSOR.ANGSTGERTE.DEIN.NO.LEIEREL.I.BINSE.I.MINE.A..KLEIN.E.GENUA...GLAU..EGO.RA.INSEKT.OSTERN..HEROLD.TAUBYETI.ETWAS.R..TANNEA.ENG.HINTEN.LAGUNELA.TUGEND.LAWINE.ER..ARTIST.LATENT.ALERAKI.TEER.N.IDEAL...UNTAT.RUH.ODE.SPUR.RETTER.HEIDE.PIETAJA..ORAKEL.Y.DIENERE.TAL.UR.I.STIRN..IDUELL.BAKU.SOLO.ASTERST...ULM.EKEL.DIARATE.AKTE.REIM.VENE.NARR.O.EVA.OMA.RATHUT.EHRE.IDA.ALS.I.AS.WIEN.TEICH.LEA..L.JAHR...ROH.WEIMARB..LEO.....T.O.LI.."],
+[19,25,"ZEDER.VETTER.SATTELWIESEL.NIESEN.MARIAESSEN.ATTEST.AMBOSSRE.L.ESSE.IO.ZEUS.EGNU.AREAL.GRAU..TOR..TALENT...THRON.F.USEDOM.ZINSEN.MOSELN..REIS.NEU..MARINEDREI.TESSIN.TANNE.I.URAL.I.ENDLOS.EGGEOHR.EITEL..ERST..ERTRESOR.T.KRISE.WAS.T.G..EVA.AUTO.KASTEOSTEN.UTOPIE.MANTEL.A.TOLL.SINN.EINE.STALAR.KETTE.MINERVAALE.MAAS.E.VON...ESNETZ.ANS.LIED.WEISSZ.TIER.EH.BREMEN.P..HERR..REMIS.INGWER.A.KINO.RASTER.EUROTREUE.PRAG.AN...R.SANIS.HEU.DANK.LIMESU.N.DURST.ADEL.N.R.B.S..F.S..S.L..N.Z."],
+[19,25,"SALVE.ARSENAL.TEMPOTRAINER.TRAUER.LAUBEINST.NARZISS.LINDEREGIE.ODE.V.S.OTTERI..ENG.ENZ.EI.HEER.LEER..ARGON.NUN.L...SI.VOM..RIEGE...ESMESSE.PLANET.BASALTALE.STEIL.DAME.TUBAL.NEPAL.TIEGEL.EKELTU.LEU.BARREN.MIT.LANKER.NERO..TRAGIK..TON.MAI.N.POET.ORBBARDE.T.EIDER.TENORETA.TAUB.EID.REH.NOI.L.STROH.VAGE.EDENL.LOCH.N.WALLIS.U.Z.ZECHE.BOA..ANTENNEZU.K.N.O.GRAS.ELSE.ARIEL.ANANAS.SULTANH.KREBS.REST.TEE.POMAO.I.SPORT.VOR.WEM.UNTER.IM.EGEL.GALAIRE.RA.SAAR.TALER.D.A...D.A.B..O.ALM.E"],
+[19,25,"SISAL.ZENSUR.WAFFELESTRADE.EINER.DUENEKLIMT.LATEIN.GERSTETAL.EKLAT.K.JUPITER.M.TRIER.PALETTE..E..BANN..WOTAN...DA.SELTEN.WAS.WARTBURGIDEE..BONSAI.IRONIENEIN.SAHNE.N.NIESENAN..PERLE.HEINE.T.EI.AGENT..IO.NEST.AS.KREIS.VERRAT.TUTTITRAINER.RENNEN.PULSEULE..EMS..GREIF.A.IM.RAHM.TALENT.ESSELEA.REIHER.L.ZART.S..AMEISE.SI...S.ARTELSASS.LEE.KASTANIE.A.T.SKI.NOAH.RUDERRUBEL.LUG.SPAGAT.S.ISAR.DEMENTI..LORE.T.LILIE.NIETE..RA..UNKE.E.MIENE.EH.DIEA.O..LEIER.LOT.LANGL.N..E.T.E...A.ARNO"],
+[19,25,"KRATER.FLORA.ARMADAROMAN.LEERE.KLAUSELEMBLEM.HEINE.INSEKTI.O.RUND.E.KLAGE.A.D.SAGE.ERNTE.S..IDAEMS.IHR.ATOLL.SPREE.E.RELIKT.N.OTTER.RLIMA.EVA.HIER.ARENA.SATT.ANS.C.BLAU.E.WERT.ALTER.WEIT.WUTA.DELLE.REVIER.KANUFEE..I.BUG.TRAUER.RFIRN.BLUME.W..STEINEL.OPIUM.N.EKLAT.RELETTE.GERTE.EI.EMIR..HELL.RA.LEINE.AS.BAR.Z.MASSE.LICHT..AMOR.KONSENS.EH.ELFLENA.LEGENDE..OHR.EIN.KIEW.LI.NUR.EINS..FERIEN.OMA.ARBEITPLATON.UNRAT.DIE.L.LEBEN.ETA.C.TONNE..AUE.INN.ROH.UND.GASN.L.E.Z.R.T.N...O.O"],
+[19,25,"MASKE.HAMLET.HEROLDELTERN.RIEMEN.SERIESTALL.MELASSE.TIBETSATTEL.AB..STURM.DAERIE.AHLE.MITRA...IR.KRETA..TON.AGIO.L....WERTHER.GLOSSE.PROVINZ.ESSER.NATURL.VOGT.LITERAT.R.RAURAN..LIMA.BLUT.VOMTAL.UFER.TEE.PORE.POB.ANANAS.IN.FLUR.E.E.LINZ.PAN.SELBST...RIO..HAMSTER.ETATOZEAN.BARITON.KLAGEPASS.GANG..RIGA.N.AART.MARDER.FORM.DOM.T.BAND.LOB.RUM..F...WALZER.MAO.P.GIFTDRAHT..OMAN.SPERBER.UNRAT.TANNE.E.EINEOHNE.OH.R..IO.BIS.SFEE.TRASSE.CHAOS.POE..LASSO.LEHM.J.ZURN...TOT..F.E..E..B."],
+[19,25,"HABITAT.WILLE.HIRTEELAN.LITANEI.METEORRENDITE.STIRN.GATTEO.AU.ERZ.ETA.ZELT.M.ELSE..WARE.LILIE.IZU..RABE.ENTEN.ERSTORNAT.IRIS.EISEN.T.BOE.RANG.SALBEI.TORE.SPASS.HELL.N.MOLELOS.GIER..LEO.KORAN.DES.E.ASTER.HAST.TSELTEN.MAUS.PASTETEER.AN.SPUR.HAUS..E.N.RAKETE.N.UNTERTANSEITE.A.WERFT..ARM.ORT.LETTER..HERNE..RITT.LIEB.AMEN.DUMM.KEIM.KIEL.ARES.E.OPARTIE.GRUEN.RAD.OHO..ALLE..C.TOGA.FANSPINAT.SEHNE.ILIAS.SUD.NEST.SALVE.DREHEDAM.REIF.G.E.TIC.E.E..ENTE.WETTE.OESE.L..S..R..L.O..M..R"],
+[19,25,"RESPEKT.MAUER.SATANATTIKA.FAUN.ESTRADETAUSEND.OSTEN.AMPELT.FALTER.SEIT.LEE.KEHE...LATERNE.LETTE.A.STATION.E....ER.DUFT.LAND.ARTIST.ABRELIKT...ALLES.AZURARAL.ELBE.PEST.LAMAM.G.FRAU.WEIT.LAU.UANGEL.IBSEN.A.ORNAT.AERA.E.EI.OMSK..D.AS.BUG.MISERE.INSELGEBET.GANS.INN.AURAE.L.EBENE.RETORTE.RNOAH.ORT.FAN.NEID.VTAU.URTEIL.TANGO.RE.S.ONKEL.OB.MEIN.E.GERSTE..FRONT.E.MUTE.UTE.OBLATE...VIERLEHEN.BAU.EROSION.EBIER.WESTE.OST.NUSS.N.NIERE.UR.LOT.TEEWER..N.L.L.POL.DEIN.R...N...E.O.A.U.N."],
+[19,25,"WETTER.ZEILE.PINSELORION.WERRA.SUMATRARITTER.CREME.BASALTTEE.REIHE.AHN.GEBET..LUG..EGO.REDE...EIO.LIGA.TAPETE.TAG.L.AMEISE.SO.TRAINERIRRE.EISBERG..LEINEAUE.KRETA.EID.ARSENSISAL.NEUN.PAAR..S..N.REH.R.ERST.MOTIVRENTIER.MAO.UM.VASEI.EINS.DIPLOM.GAR.NFUSS.SI.TELL.RELIKTF.STRENG.LEITEN.F.I..E.I.SUD..VOTUM.ELWAL.NIERE.DELTA.ZU.ER.AN.KUTTE.LI.WOLFRESPEKT.AUGE.C.ABER.NUR.A.BIBER.HASE.ONAMIBIA.LANZE.K.LOSA.PLANET....PATE..TRUF.S.RAHM.KOLIBRI.B..LITANEI.ASTER.DAE...S..ZUR.P.E.O.A."]
+]];
+const SOLS = 'ABENTEUER ARCHIPEL ASTRONOMIE BERNSTEIN BIBLIOTHEK CHAMAELEON DETEKTIV DIPLOMATIE EIDECHSE EINHORN FEUERWERK FLAMINGO GEHEIMNIS GEWITTER INSPEKTOR KASTELL KATHEDRALE LAVENDEL LEUCHTTURM LOKOMOTIVE MANUSKRIPT MELODIE NACHTIGALL OUVERTUERE PARADIES PERGAMENT PHILOSOPH POLARLICHT REGENBOGEN SANDUHR SEEPFERD STEINBOCK STERNWARTE STRATEGIE TELESKOP TIRAMISU TRAPEZ TROMPETE UNIVERSUM WANDERER WERKSTATT ZAUBERER'.split(' ');
+
+/* ---------- Grunddaten ---------- */
+const $ = id => document.getElementById(id);
+const CLUE = Object.fromEntries(WORDS.trim().split('\n').map(l => l.split('|')));
+const STAGES = [['Halbe Seite', '15 mal 19 Felder, rund 100 Fragen'], ['Ganzer Sonntag', '17 mal 21 Felder, rund 125 Fragen'], ['Querkopf', '19 mal 25 Felder, rund 160 Fragen']];
+const NEED = 6;                       // Sterne, die jede weitere Etappe zusätzlich kostet
+const KEY = 'querkopf3';
+let S = { g: {}, open: null, free: null }; // g: Spielstände je Rätsel
+const load = d => { if (d && d.g) S = d; };
+try { load(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const stars = h => h === 0 ? 3 : h <= 10 ? 2 : 1;
+const total = () => LEVELS.reduce((s, _, i) => s + (S.g['L' + i]?.s || 0), 0);
+const isOpen = i => total() >= Math.floor(i / 4) * NEED;
+const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const day = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+function rng(seed) { // Zufall mit festem Startwert, damit das Lösungswort je Rätsel gleich bleibt
+  let a = seed >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function shuffle(list, r) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// Liest aus dem Gitter alle Wörter und sucht ein Lösungswort
+function unpack([w, h, g]) {
+  const p = [], at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? '.' : g[y * w + x];
+  for (let d = 0; d < 2; d++) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = 1 - d; if (at(x, y) === '.' || at(x - dx, y - d) !== '.') continue;
+    let s = ''; while (at(x + dx * s.length, y + d * s.length) !== '.') s += at(x + dx * s.length, y + d * s.length);
+    if (s.length > 1) p.push([s, x, y, d]);
+  }
+  let seed = 7; for (const c of g) seed = seed * 31 + c.charCodeAt(0) | 0;
+  const r = rng(seed), z = { w, h, p, s: '', c: [] };
+  for (const s of shuffle(SOLS, r)) {
+    const u = [];
+    for (const ch of s) { const c = shuffle([...g].map((v, k) => v === ch && !u.includes(k) ? k : -1).filter(k => k >= 0), r)[0]; if (c === undefined) break; u.push(c); }
+    if (u.length === s.length) { z.s = s; z.c = u; break; }
+  }
+  return z;
+}
+const clock = s => (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0');
+
+/* ---------- Startseite ---------- */
+$('hero').innerHTML = (() => {
+  const o = [];
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 8; x++) {
+    const l = y === 1 ? 'QUERKOPF'[x] : x === 5 ? 'LOGIK'[y] : x === 0 && y > 0 ? 'QUIZ'[y - 1] : '';
+    o.push(l ? `<i class="${(x === 0 || x === 5) && y === 1 ? 'g' : ''}">${l}</i>` : '<span></span>');
+  }
+  return o.join('') + `<svg viewBox="0 0 200 100" aria-hidden="true"><path d="M8 92c14-9 20 6 34-2s16 5 30-1" fill="none" stroke="#22222b" stroke-width="3" stroke-linecap="round"/><g transform="translate(8 88) rotate(-24)"><path d="M0 0l26-13v26z" fill="#f6d9ae"/><path d="M0 0l9-4.5v9z" fill="#22222b"/><path d="M26-13h108v9H26z" fill="#ff9d2e"/><path d="M26-4h108v8H26z" fill="#f07c12"/><path d="M26 4h108v9H26z" fill="#cf5f06"/><path d="M134-13h16v26h-16z" fill="#c9d2d6"/><path d="M139-13v26M145-13v26" stroke="#8b979c" stroke-width="2"/><path d="M150-13h12a10 10 0 0 1 10 10v6a10 10 0 0 1-10 10h-12z" fill="#ff7d9c"/></g></svg>`;
+})();
+function home() {
+  if (P) { stopClock(); P = null; } S.open = null; save();
+  $('play').hidden = true; $('home').hidden = false;
+  const t = total(), next = LEVELS.findIndex((_, i) => !S.g['L' + i]?.s);
+  $('stages').innerHTML = STAGES.map(([n, d], s) => {
+    const lock = t < s * NEED;
+    return `<section class="stage"><h2>${n}</h2><p>${lock ? `Ab ${s * NEED} Sternen offen, du hast ${t}` : d}</p><div class="lv">` +
+      LEVELS.slice(s * 4, s * 4 + 4).map((_, k) => {
+        const i = s * 4 + k, g = S.g['L' + i], n = g?.s || 0;
+        return `<button data-l="${i}" class="${i === next && isOpen(i) ? 'now' : ''}" ${isOpen(i) ? '' : 'disabled'} aria-label="Rätsel ${i + 1}${n ? ', ' + n + ' Sterne' : ''}">${i + 1}<small>${n ? '★'.repeat(n) : g ? '…' : ''}</small></button>`;
+      }).join('') + '</div></section>';
+  }).join('');
+  const blocked = next >= 0 && !isOpen(next);
+  $('goT').textContent = next < 0 ? 'Alle 12 Rätsel gelöst' : blocked ? 'Noch Sterne sammeln' : (S.g['L' + next] ? 'Weiter mit ' : 'Start mit ') + 'Rätsel ' + (next + 1);
+  $('goS').textContent = blocked ? `Verbessere frühere Rätsel: ${t} von ${Math.floor(next / 4) * NEED} Sternen` : `${t} von 36 Sternen gesammelt`;
+  $('go').dataset.l = next < 0 ? 0 : blocked ? LEVELS.findIndex((_, i) => S.g['L' + i]?.s < 3) : next;
+  const d = S.g['D' + today()];
+  $('dayS').textContent = d?.s ? 'Gelöst, morgen gibt es ein neues' : d ? 'Angefangen' : 'Jeden Tag ein neues';
+  scrollTo(0, 0);
+}
+$('home').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'day') open('D' + today());
+  else if (b.id === 'freeB') freeDialog();
+  else if (b.dataset.l) start(+b.dataset.l);
+};
+function start(i) { if (S.g['L' + i]?.s) replay('L' + i); else open('L' + i); }
+function replay(id) {
+  dialog('Schon gelöst', `<p>Du kannst das Rätsel neu beginnen, um mehr Sterne zu holen. Deine bisherigen Sterne bleiben erhalten.</p>`,
+    [['Neu beginnen', '', () => { const g = S.g[id]; S.g[id] = { v: '', h: 0, t: 0, f: [], s: g.s }; open(id); }, 1], ['Abbrechen', '', () => {}]]);
+}
+function freeDialog() {
+  const mk = d => () => { // ein noch nicht gespieltes Gitter dieser Größe; sind alle durch, geht es von vorn los
+    S.seen ||= []; let c = FREE[d].map((_, n) => d + '-' + n).filter(k => !S.seen.includes(k));
+    if (!c.length) { S.seen = S.seen.filter(k => k[0] !== '' + d); c = FREE[d].map((_, n) => d + '-' + n); }
+    S.free = c[Math.floor(Math.random() * c.length)]; S.seen.push(S.free); delete S.g.F; open('F');
+  };
+  const a = [['Groß', 'Rund 100 Fragen', mk(0)], ['Größer', 'Rund 125 Fragen', mk(1)], ['Riesig', 'Rund 160 Fragen', mk(2)]];
+  if (S.free && S.g.F && !S.g.F.s) a.unshift(['Weiterspielen', 'Dein angefangenes Rätsel', () => open('F'), 1]);
+  dialog('Freies Rätsel', '<p>Du bekommst jedes Mal ein Gitter, das du noch nicht hattest.</p>', a);
+}
+
+/* ---------- Spiel ---------- */
+let P = null, tick = 0;
+function puzzle(id) {
+  const raw = id[0] === 'L' ? LEVELS[+id.slice(1)] : id === 'F' ? FREE[+S.free?.split('-')[0]]?.[+S.free.split('-')[1]] : DAILY[day() % DAILY.length];
+  return raw && unpack(raw);
+}
+function open(id) {
+  const z = puzzle(id); if (!z) return home();
+  const g = S.g[id] ||= { v: '', h: 0, t: 0, f: [], s: 0 };
+  wide = false; P = { id, z, g, sol: {}, cur: 0, i: 0, bad: new Set(), done: false };
+  const heads = [...new Set(z.p.map(q => q[2] * z.w + q[1]))].sort((a, b) => a - b);
+  P.w = z.p.map(([w, x, y, d]) => ({ w, d, n: heads.indexOf(y * z.w + x) + 1, c: [...w].map((ch, i) => { const k = (y + (d ? i : 0)) * z.w + x + (d ? 0 : i); P.sol[k] = ch; return k; }) }))
+    .sort((a, b) => a.d - b.d || a.n - b.n);
+  P.keys = Object.keys(P.sol).map(Number).sort((a, b) => a - b);
+  P.v = {}; P.keys.forEach((k, i) => P.v[k] = (g.v[i] || ' ').trim());
+  S.open = id; save();
+  $('home').hidden = true; $('play').hidden = false;
+  $('ti').textContent = id[0] === 'L' ? 'Rätsel ' + (+id.slice(1) + 1) : id === 'F' ? 'Freies Rätsel' : 'Rätsel des Tages';
+  $('grid').className = ''; $('grid').style.gridTemplateColumns = `repeat(${z.w},var(--c))`;
+  $('grid').innerHTML = P.keys.map((k, i) => {
+    const n = heads.indexOf(k) + 1, s = z.c.indexOf(k) + 1;
+    return `<button data-k="${k}" style="grid-area:${Math.floor(k / z.w) + 1}/${k % z.w + 1};--n:${i}">${n ? `<sup>${n}</sup>` : ''}<span></span>${s ? `<sub>${s}</sub>` : ''}</button>`;
+  }).join('');
+  P.el = {}; $('grid').querySelectorAll('button').forEach(b => P.el[b.dataset.k] = b);
+  $('sol').hidden = !z.s;
+  size(); select(0); if (P.w.some(w => !full(w))) nextOpen(0); else draw();
+  stopClock(); tick = setInterval(() => { if (!document.hidden && !P.done && !$('dlg').open) { g.t++; status(); if (g.t % 10 === 0) save(); } }, 1000);
+}
+const stopClock = () => { clearInterval(tick); save(); };
+const full = w => w.c.every(k => P.v[k]);
+const status = () => $('st').textContent = `${P.w.filter(full).length} von ${P.w.length}, ${clock(P.g.t)}` + (P.g.h ? `, Hilfe: ${P.g.h}` : '');
+let wide = false; // true: ganzes Gitter eingepasst
+function size() {
+  if (!P) return; const b = $('box'), z = P.z;
+  const fit = Math.min(46, Math.floor((b.clientWidth - 4 - z.w) / z.w), Math.floor((b.clientHeight - 4 - z.h) / z.h));
+  $('zm').hidden = fit >= 34; $('grid').classList.toggle('wide', wide && fit < 24);
+  $('grid').style.setProperty('--c', Math.max(10, wide ? fit : Math.max(34, fit)) + 'px');
+  if (P.el) follow(false);
+}
+// Holt das aktuelle Wort ins Bild; das aktive Kästchen bleibt immer sichtbar
+function follow(smooth = true) {
+  const b = $('box'), w = P.w[P.cur], a = P.el[w.c[P.i]], s = P.el[w.c[0]], e = P.el[w.c[w.c.length - 1]], G = $('grid');
+  const go = (view, now, p0, p1, a0, a1) => {
+    if (p0 >= now + 8 && p1 <= now + view - 8) return now;
+    if (p1 - p0 <= view - 20) return (p0 + p1 - view) / 2;
+    return a0 < now + 40 || a1 > now + view - 40 ? (a0 + a1 - view) / 2 : now;
+  };
+  const x = G.offsetLeft - b.offsetLeft * (G.offsetParent !== b), y = G.offsetTop - b.offsetTop * (G.offsetParent !== b);
+  const L = q => q.offsetLeft - (q.offsetParent === G ? 0 : G.offsetLeft) + x, T = q => q.offsetTop - (q.offsetParent === G ? 0 : G.offsetTop) + y, c = a.offsetWidth;
+  b.scrollTo({ left: go(b.clientWidth, b.scrollLeft, L(s), L(e) + c, L(a), L(a) + c), top: go(b.clientHeight, b.scrollTop, T(s), T(e) + c, T(a), T(a) + c),
+    behavior: smooth && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'auto' });
+}
+const ro = new ResizeObserver(size); ro.observe($('box'));
+function select(n, i) {
+  P.cur = (n + P.w.length) % P.w.length; const w = P.w[P.cur];
+  if (i === undefined) { i = w.c.findIndex(k => !P.v[k]); if (i < 0) i = 0; }
+  P.i = i;
+}
+function nextOpen(from) { for (let j = 0; j < P.w.length; j++) { const n = (from + j) % P.w.length; if (!full(P.w[n])) { select(n); break; } } draw(); }
+function draw() {
+  const w = P.w[P.cur], on = new Set(w.c), a = w.c[P.i], fix = new Set(P.g.f);
+  P.keys.forEach(k => { const e = P.el[k];
+    e.children[e.firstElementChild.tagName === 'SUP' ? 1 : 0].textContent = P.v[k];
+    e.className = (k === a ? 'a' : on.has(k) ? 'w' : '') + (P.bad.has(k) ? ' bad' : '') + (fix.has(k) ? ' fix' : '');
+    e.setAttribute('aria-label', P.v[k] || 'leer');
+  });
+  $('sol').innerHTML = '<span>Lösungswort</span>' + P.z.c.map(k => `<i>${P.v[k]}</i>`).join('');
+  $('cq').innerHTML = `<small>${w.n} ${w.d ? 'senkrecht' : 'waagerecht'}, ${w.w.length} Buchstaben</small>${CLUE[w.w]}`;
+  $('side').innerHTML = list(); const c = $('side').querySelector('.cur'), sd = $('side');
+  if (c && (c.offsetTop < sd.scrollTop + sd.offsetTop || c.offsetTop + 60 > sd.scrollTop + sd.offsetTop + sd.clientHeight)) sd.scrollTop = c.offsetTop - sd.offsetTop - 120;
+  follow(); status();
+}
+const list = () => [0, 1].map(d => `<h3>${d ? 'Senkrecht' : 'Waagerecht'}</h3>` + P.w.map((w, n) => w.d === d ? `<button data-w="${n}" class="${n === P.cur ? 'cur' : full(w) ? 'ok' : ''}">${w.n}. ${CLUE[w.w]} (${w.w.length})</button>` : '').join('')).join('');
+function keep() { P.g.v = P.keys.map(k => P.v[k] || ' ').join(''); save(); }
+function type(ch) {
+  if (P.done) return; const w = P.w[P.cur], k = w.c[P.i];
+  if (!P.g.f.includes(k)) { P.v[k] = ch; P.bad.delete(k); }
+  keep();
+  if (full(w)) { if (P.w.every(full)) { if (P.i < w.c.length - 1) P.i++; draw(); return finish(); }
+    if (P.i === w.c.length - 1) return nextOpen(P.cur + 1); P.i++; }
+  else { let j = P.i + 1; while (j < w.c.length && P.v[w.c[j]]) j++; if (j >= w.c.length) j = w.c.findIndex(x => !P.v[x]); P.i = j; }
+  draw();
+}
+function erase() {
+  if (P.done) return; const w = P.w[P.cur];
+  if (!P.v[w.c[P.i]] || P.g.f.includes(w.c[P.i])) P.i = Math.max(0, P.i - 1);
+  const k = w.c[P.i]; if (!P.g.f.includes(k)) { P.v[k] = ''; P.bad.delete(k); }
+  keep(); draw();
+}
+function finish() {
+  const wrong = P.keys.filter(k => P.v[k] !== P.sol[k]).length;
+  if (wrong) return toast(wrong === 1 ? 'Fast! Ein Kästchen stimmt noch nicht.' : `${wrong} Kästchen stimmen noch nicht.`);
+  P.done = true; const g = P.g, id = P.id, n = stars(g.h), z = P.z;
+  g.s = Math.max(g.s, n); S.open = null; stopClock(); $('grid').classList.add('win');
+  setTimeout(() => {
+    if (!P?.done) return;
+    const a = [], i = +id.slice(1);
+    if (id[0] === 'L' && i < 11 && isOpen(i + 1)) a.push(['Weiter zu Rätsel ' + (i + 2), '', () => start(i + 1), 1]);
+    if (id === 'F') a.push(['Noch ein Rätsel', '', () => setTimeout(freeDialog), 1]);
+    a.push(['Zur Übersicht', '', home]);
+    dialog(n === 3 ? 'Ohne jede Hilfe!' : 'Gelöst!', `<div class="stars" aria-label="${n} von 3 Sternen">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</div><p>${z.s ? `Das Lösungswort heißt <b>${z.s}</b>. ` : ''}Zeit: ${clock(g.t)}${g.h ? `, Hilfe: ${g.h}` : ''}.</p>`, a);
+  }, 1100);
+}
+function reveal(ks, cost) {
+  const n = ks.filter(k => P.v[k] !== P.sol[k] || !P.g.f.includes(k)); if (!n.length) return;
+  n.forEach(k => { P.v[k] = P.sol[k]; P.bad.delete(k); P.g.f.push(k); }); P.g.h += cost; keep();
+  if (P.w.every(full)) { draw(); finish(); } else if (full(P.w[P.cur])) nextOpen(P.cur + 1); else { select(P.cur); draw(); }
+}
+function help() {
+  if (P.done) return; const w = P.w[P.cur];
+  dialog('Hilfe', '<p>Ohne Hilfe gibt es drei Sterne, bis 10 Punkte Hilfe zwei, danach einen.</p>', [
+    ['Buchstabe zeigen', 'Kostet 1 Punkt', () => reveal([w.c[P.i]], 1)],
+    ['Fehler markieren', 'Kostet 1 Punkt', () => { P.bad = new Set(P.keys.filter(k => P.v[k] && P.v[k] !== P.sol[k])); P.g.h++; save(); draw(); toast(P.bad.size ? 'Falsche Buchstaben sind durchgestrichen.' : 'Bisher ist alles richtig.'); }],
+    ['Ganzes Wort zeigen', 'Kostet 3 Punkte', () => reveal(w.c, 3)],
+    ['Zurück zum Rätsel', '', () => {}, 1]]);
+}
+
+/* ---------- Dialoge und Eingabe ---------- */
+function dialog(t, html, acts) {
+  const d = $('dlg'); d.innerHTML = `<h2 id="dlgT">${t}</h2>${html}` + acts.map((a, i) => `<button class="act ${a[3] ? 'p' : ''}" data-a="${i}"><b>${a[0]}</b>${a[1]}</button>`).join('');
+  d.onclick = e => { const b = e.target.closest('[data-a]'); if (b) { d.close(); acts[b.dataset.a][2](); } else if (e.target === d && !P?.done) d.close(); };
+  d.oncancel = e => { if (P?.done) { e.preventDefault(); d.close(); home(); } };
+  if (!d.open) d.showModal();
+}
+let tt = 0; function toast(m) { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 3000); }
+$('keys').innerHTML = ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM'].map((r, i) => '<div>' + [...r].map(c => `<button data-c="${c}">${c}</button>`).join('') + (i === 2 ? '<button class="x" data-c="" aria-label="Löschen">⌫</button>' : '') + '</div>').join('');
+$('keys').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.c ? type(b.dataset.c) : erase(); };
+$('grid').onclick = e => { const b = e.target.closest('button'); if (!b || P.done) return; const k = +b.dataset.k, cur = P.w[P.cur];
+  const m = P.w.map((w, n) => n).filter(n => P.w[n].c.includes(k));
+  let n = m[0]; if (cur.c.includes(k)) n = cur.c[P.i] === k && m.length > 1 ? m.find(x => x !== P.cur) : P.cur;
+  select(n, P.w[n].c.indexOf(k)); draw(); };
+$('pv').onclick = () => { select(P.cur - 1); draw(); }; $('nx').onclick = () => { select(P.cur + 1); draw(); };
+$('lst').onclick = $('cq').onclick = () => { dialog('Alle Fragen', `<div class="li">${list()}</div>`, [['Schließen', '', () => {}, 1]]);
+  $('dlg').querySelector('.li').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { $('dlg').close(); select(+b.dataset.w); draw(); } }; };
+$('side').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { select(+b.dataset.w); draw(); } };
+$('zm').onclick = () => { wide = !wide; size(); };
+$('hlp').onclick = help; $('back').onclick = home;
+addEventListener('keydown', e => {
+  if (!P || P.done || $('dlg').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const w = P.w[P.cur], step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, -1], ArrowDown: [1, 1] }[e.key];
+  if (/^[a-z]$/i.test(e.key)) type(e.key.toUpperCase());
+  else if (e.key === 'Backspace') erase();
+  else if (e.key === 'Tab' && document.activeElement === document.body) { select(P.cur + (e.shiftKey ? -1 : 1)); draw(); }
+  else if (step) {
+    if (step[0] !== w.d) { const n = P.w.findIndex(x => x.d === step[0] && x.c.includes(w.c[P.i])); if (n >= 0) select(n, P.w[n].c.indexOf(w.c[P.i])); }
+    else P.i = Math.max(0, Math.min(w.c.length - 1, P.i + step[1]));
+    draw();
+  } else return;
+  e.preventDefault();
+});
+const hot = window.claude?.hot;
+hot?.snapshot(() => S);
+const boot = d => { load(d); S.open && (S.open !== 'F' || S.free) ? open(S.open) : home(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script></body></html>
